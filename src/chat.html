@@ -225,7 +225,7 @@
             width: 20%;
             pointer-events: none;
             transform: translateX(calc(var(--nav-index, 0) * 100%));
-            transition: transform 0.38s cubic-bezier(0.22, 0.8, 0.24, 1);
+            will-change: transform;
             z-index: 0;
         }
 
@@ -1163,6 +1163,12 @@
         .sheet-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
         #nuevo-pane-chat, #nuevo-pane-group { display: flex; flex-direction: column; min-height: 0; flex: 1; }
         #nuevo-pane-group[hidden], #nuevo-pane-chat[hidden] { display: none; }
+    
+        /* Sin animaciones mientras la página carga (evitaba el "tintineo"); se activan al estar listo. */
+        .bottom-nav-bar .nav-btn, .bottom-nav-bar .nav-btn .material-icons-outlined { transition: none; }
+        .bottom-nav-bar.is-ready .nav-btn { transition: color 0.2s ease, transform 0.22s ease; }
+        .bottom-nav-bar.is-ready .nav-btn .material-icons-outlined { transition: transform 0.22s ease; }
+        .bottom-nav-bar.is-ready .bottom-nav-indicator { transition: transform 0.32s cubic-bezier(0.4, 0, 0.2, 1); }
     </style>
     <!-- Google AdSense -->
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4230708127921610"
@@ -1193,9 +1199,9 @@
     <script src="js/badges_ui.js?v=10"></script>
     <script src="js/qr_mini.js?v=1"></script>
     <script src="js/nomoney.js?v=2"></script>
-    <script src="js/coins_ui.js?v=34"></script>
+    <script src="js/coins_ui.js?v=36"></script>
     <script defer src="js/swipe_nav.js?v=4"></script>
-    <script src="js/coin_shop_ui.js?v=7"></script>
+    <script src="js/coin_shop_ui.js?v=79"></script>
     <script src="js/realtime.js?v=1"></script>
     <script src="js/admob_ui.js?v=5"></script>
     <script src="js/mentions_ui.js?v=2"></script>
@@ -1716,10 +1722,10 @@
             const destinationIndex = Number(sessionStorage.getItem('seeyou_nav_index'));
             const targetIndex = 2; // esta pagina es el apartado Chat
             nav.style.setProperty('--nav-index', activeIndex);
-            requestAnimationFrame(() => {
+            requestAnimationFrame(() => requestAnimationFrame(() => {
                 nav.classList.add('is-ready');
                 nav.style.setProperty('--nav-index', targetIndex);
-            });
+            }));
             buttons.forEach((button, index) => button.addEventListener('click', () => {
                 const curIdx = Number(nav.style.getPropertyValue('--nav-index'));
                 sessionStorage.setItem('seeyou_nav_previous', Number.isFinite(curIdx) && nav.style.getPropertyValue('--nav-index') !== '' ? curIdx : activeIndex);

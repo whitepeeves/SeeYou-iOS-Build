@@ -20,10 +20,16 @@
     <style>
         .feed-tab-btn { border: none; background: #F0F2F5; color: #5B6673; font-weight: 700; font-size: 14px; padding: 8px 18px; border-radius: 999px; cursor: pointer; }
         .feed-tab-btn.active { background: #1B3A5C; color: #fff; }
+    
+        /* Sin animaciones mientras la página carga (evitaba el "tintineo"); se activan al estar listo. */
+        .bottom-nav-bar .nav-btn, .bottom-nav-bar .nav-btn .material-icons-outlined { transition: none; }
+        .bottom-nav-bar.is-ready .nav-btn { transition: color 0.2s ease, transform 0.22s ease; }
+        .bottom-nav-bar.is-ready .nav-btn .material-icons-outlined { transition: transform 0.22s ease; }
+        .bottom-nav-bar.is-ready .bottom-nav-indicator { transition: transform 0.32s cubic-bezier(0.4, 0, 0.2, 1); }
     </style>
     <link rel="stylesheet" href="css/tics.css?v=19">
     <link rel="stylesheet" href="css/tic_viewer.css?v=19">
-    <script defer src="js/tics_ui.js?v=56"></script>
+    <script defer src="js/tics_ui.js?v=57"></script>
     <script defer src="js/tic_viewer.js?v=14"></script>
     <script defer src="js/home_header.js?v=1"></script>
     <script defer src="js/onboarding_tutorial.js?v=4"></script>
@@ -31,13 +37,13 @@
     <script defer src="js/ads_ui.js?v=5"></script>
     <script defer src="js/qr_mini.js?v=1"></script>
     <script src="js/nomoney.js?v=2"></script>
-    <script defer src="js/coins_ui.js?v=34"></script>
+    <script defer src="js/coins_ui.js?v=36"></script>
     <script defer src="js/swipe_nav.js?v=4"></script>
-    <script defer src="js/coin_shop_ui.js?v=7"></script>
+    <script defer src="js/coin_shop_ui.js?v=79"></script>
     <script defer src="js/realtime.js?v=1"></script>
     <script defer src="js/premium_ui.js?v=9"></script>
     <script defer src="js/admob_ui.js?v=5"></script>
-    <script defer src="js/creator_ui.js?v=4"></script>
+    <script defer src="js/creator_ui.js?v=5"></script>
     <script defer src="js/support_ui.js?v=3"></script>
     <script defer src="js/tics_archive.js?v=4"></script>
     <script defer src="js/photo_meta.js?v=1"></script>
@@ -1182,7 +1188,7 @@
             width: 20%;
             pointer-events: none;
             transform: translateX(calc(var(--nav-index, 0) * 100%));
-            transition: transform 0.38s cubic-bezier(0.22, 0.8, 0.24, 1);
+            will-change: transform;
             z-index: 0;
         }
 
@@ -3642,11 +3648,12 @@
             const activeIndex = Number.isInteger(urlIndex) ? urlIndex : Math.max(0, buttons.findIndex((button) => button.classList.contains('active')));
             const prevRaw = sessionStorage.getItem('seeyou_nav_previous');
             const previousIndex = (prevRaw === null || prevRaw === '') ? NaN : Number(prevRaw);
+            buttons.forEach((b, i) => b.classList.toggle('active', i === activeIndex));
             nav.style.setProperty('--nav-index', Number.isFinite(previousIndex) ? previousIndex : activeIndex);
-            requestAnimationFrame(() => {
+            requestAnimationFrame(() => requestAnimationFrame(() => {
                 nav.classList.add('is-ready');
                 nav.style.setProperty('--nav-index', activeIndex);
-            });
+            }));
             buttons.forEach((button, index) => button.addEventListener('click', () => {
                 const curIdx = Number(nav.style.getPropertyValue('--nav-index'));
                 sessionStorage.setItem('seeyou_nav_previous', Number.isFinite(curIdx) && nav.style.getPropertyValue('--nav-index') !== '' ? curIdx : activeIndex);

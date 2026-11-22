@@ -104,6 +104,8 @@
             '.cn-sheet{scrollbar-width:none;-ms-overflow-style:none}.cn-sheet::-webkit-scrollbar{display:none;width:0;height:0}' +
             '.cn-sheet:before{content:"";position:absolute;top:0;left:0;right:0;height:110px;border-radius:26px 26px 0 0;background:linear-gradient(180deg,rgba(247,194,59,.16),rgba(247,194,59,0));pointer-events:none;z-index:-1}' +
             '@media(min-height:700px) and (min-width:560px){.cn-sheet{border-radius:26px}}' +
+            '.cn-help{position:absolute;top:12px;right:14px;z-index:3;appearance:none;width:32px;height:32px;border-radius:50%;border:1px solid var(--cn-border);background:var(--cn-soft);color:var(--cn-accent);font:800 17px system-ui,sans-serif;display:grid;place-items:center;cursor:pointer;padding:0;line-height:1}.cn-help[aria-expanded="true"]{background:var(--cn-accent);color:#fff;border-color:transparent}' +
+            '.cn-helpbox{border:1px solid var(--cn-border);background:var(--cn-soft);border-radius:18px;padding:12px 14px;margin:0 0 12px;font-size:13.5px;line-height:1.45}.cn-helpbox h4{margin:0 0 6px;font-size:15px}.cn-helpbox ul{margin:0 0 8px;padding-left:18px}.cn-helpbox li{margin:3px 0}.cn-helpbox p{margin:0;color:var(--cn-muted)}' +
             '.cn-grab{width:44px;height:5px;border-radius:99px;background:var(--cn-border);margin:0 auto 12px}' +
             '.cn-hero{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding:14px 0 10px;isolation:isolate}' +
             '.cn-hero:before{content:"";position:absolute;top:-10px;left:50%;width:220px;height:220px;margin-left:-110px;background:radial-gradient(circle,rgba(247,194,59,.35),rgba(247,194,59,0) 70%);z-index:-1;animation:cnGlow 3.2s ease-in-out infinite}' +
@@ -225,10 +227,11 @@
         invite_days: function (m) { return [T('coin_reason_invite_days_title', 'Tu invitado lleva {{n}} días activo').replace('{{n}}', m.days), T('coin_reason_invite_days_sub', 'Hito de invitación')]; },
         invited_bonus: function () { return [T('coin_reason_invited_bonus_title', 'Bono de bienvenida'), T('coin_reason_invited_bonus_sub', 'Por unirte con una invitación')]; },
         rebalance: function () { return [T('coin_reason_rebalance_title', 'Ajuste de la economía'), T('coin_reason_rebalance_sub', 'Las recompensas se han reequilibrado')]; },
-        premium_daily: function () { return [T('coin_reason_premium_daily_title', 'Premium'), T('coin_reason_premium_daily_sub', 'Tus 2 monedas diarias')]; },
+        premium_daily: function () { return [T('coin_reason_premium_daily_title', 'Premium'), T('coin_reason_premium_daily_sub', 'Tus 4 monedas diarias')]; },
         daily_gift: function () { return [T('coin_reason_daily_gift_title', 'Regalo diario'), T('coin_reason_daily_gift_sub', 'Monedas gratis del día')]; },
         admin_grant: function () { return [T('coin_reason_admin_grant_title', 'Regalo de SeeYou'), T('coin_reason_admin_grant_sub', 'Monedas añadidas por el equipo')]; },
         banner_image: function () { return [T('coin_reason_banner_image_title', 'Banner con imagen'), T('coin_reason_banner_image_sub', 'Cobro diario')]; },
+        streak_protector: function () { return [T('coin_reason_streak_protector_title', 'Protector de racha'), '']; },
         banner_unlock: function () { return [T('coin_reason_banner_unlock_title', 'Banner desbloqueado'), '']; },
         refund: function () { return [T('coin_reason_refund_title', 'Devolución'), '']; },
         admin_take: function () { return [T('coin_reason_admin_take_title', 'Ajuste de SeeYou'), T('coin_reason_admin_take_sub', 'Monedas retiradas por el equipo')]; }
@@ -448,25 +451,28 @@
             rememberBalance(userId, c.balance);
             pills.forEach(function (b) { if (b.isConnected) paintPill(b, c.balance); });
             var sheet = o.querySelector('.cn-sheet');
-            sheet.innerHTML = '<div class="cn-grab"></div><div class="cn-hero">' + coinSvg(84) + '<div class="cn-balance">' + fmt(c.balance) + '</div><div class="cn-label">' + esc(T('coin_label', 'monedas SeeYou')) + '</div></div>' +
+            sheet.innerHTML = '<div class="cn-grab"></div><button type="button" class="cn-help" data-act="help" aria-expanded="false" aria-label="' + esc(T('coin_help_title', '¿Para qué sirven las monedas?')) + '">?</button><div class="cn-hero">' + coinSvg(84) + '<div class="cn-balance">' + fmt(c.balance) + '</div><div class="cn-label">' + esc(T('coin_label', 'monedas SeeYou')) + '</div></div>' +
+                '<div id="cn-help" class="cn-helpbox" hidden><h4>' + esc(T('coin_help_title', '¿Para qué sirven las monedas?')) + '</h4><ul><li>' + esc(T('coin_help_boost', 'Destacar un Tic 24 horas para que le llegue a más gente.')) + '</li><li>' + esc(T('coin_help_streak', 'Recuperar tu racha si se te pasa un día.')) + '</li><li>' + esc(T('coin_help_banner', 'Desbloquear banners de color o subir tu foto de banner en el perfil.')) + '</li></ul><p>' + esc(T('coin_help_earn', 'Las consigues con insignias, viendo anuncios, invitando amigos y con el regalo diario.')) + '</p></div>' +
                 '<div id="cn-daily-gift"></div>' +
-                '<div class="cn-tabs" role="tablist"><button class="cn-tab" role="tab" data-tab="sum">' + esc(T('coin_tab_summary', 'Resumen')) + '</button><button class="cn-tab" role="tab" data-tab="invite">' + esc(T('coin_tab_invite', 'Invitar')) + '</button><button class="cn-tab" role="tab" data-tab="hist">' + esc(T('coin_tab_history', 'Historial')) + '</button></div>' +
+                '<div class="cn-tabs" role="tablist"><button class="cn-tab" role="tab" data-tab="sum">' + esc(T('coin_tab_summary', 'Resumen')) + '</button><button class="cn-tab" role="tab" data-tab="streaks">' + esc(T('coin_tab_streaks', 'Rachas')) + '</button><button class="cn-tab" role="tab" data-tab="invite">' + esc(T('coin_tab_invite', 'Invitar')) + '</button><button class="cn-tab" role="tab" data-tab="hist">' + esc(T('coin_tab_history', 'Historial')) + '</button></div>' +
                 '<div id="cn-panel"></div><button type="button" class="cn-btn ghost" data-act="close">' + esc(T('tic_close', 'Cerrar')) + '</button>';
             mountDailyGift(sheet.querySelector('#cn-daily-gift'), userId);
             var panel = sheet.querySelector('#cn-panel');
             function show(name) {
                 sheet.querySelectorAll('.cn-tab').forEach(function (t) { t.setAttribute('aria-selected', t.dataset.tab === name ? 'true' : 'false'); });
-                panel.innerHTML = name === 'invite' ? renderInvite(inv) : (name === 'hist' ? renderHistory(c) : renderSummary(c));
-                if (name !== 'invite' && name !== 'hist' && window.SeeYouShop) { try { SeeYouShop.mountShop(panel.querySelector('#cn-shop')); } catch (e) { } }
-                if (name !== 'invite' && name !== 'hist' && window.SeeYouAdMob) { try { SeeYouAdMob.mountRewarded(panel.querySelector('#cn-rewarded'), userId); } catch (e) { } }
+                panel.innerHTML = name === 'invite' ? renderInvite(inv) : (name === 'hist' ? renderHistory(c) : (name === 'streaks' ? '<div id="cn-streaks"></div>' : renderSummary(c)));
+                if (name === 'streaks' && window.SeeYouShop) { try { SeeYouShop.mountStreaks(panel.querySelector('#cn-streaks'), userId, function (bal) { rememberBalance(userId, bal); pills.forEach(function (b) { if (b.isConnected) paintPill(b, bal); }); var be = sheet.querySelector('.cn-balance'); if (be) be.textContent = fmt(bal); }); } catch (e) { } }
+                if (name !== 'invite' && name !== 'hist' && name !== 'streaks' && window.SeeYouShop) { try { SeeYouShop.mountShop(panel.querySelector('#cn-shop')); } catch (e) { } }
+                if (name !== 'invite' && name !== 'hist' && name !== 'streaks' && window.SeeYouAdMob) { try { SeeYouAdMob.mountRewarded(panel.querySelector('#cn-rewarded'), userId); } catch (e) { } }
             }
-            show(tab === 'invite' ? 'invite' : (tab === 'hist' ? 'hist' : 'sum'));
+            show(tab === 'invite' ? 'invite' : (tab === 'hist' ? 'hist' : (tab === 'streaks' ? 'streaks' : 'sum')));
             sheet.addEventListener('click', function (e) {
                 var t = e.target.closest('.cn-tab');
                 if (t) { show(t.dataset.tab); return; }
                 var act = e.target.closest('[data-act]');
                 if (!act) return;
                 if (act.dataset.act === 'close') o.remove();
+                else if (act.dataset.act === 'help') { var hb = sheet.querySelector('#cn-help'); if (hb) { hb.hidden = !hb.hidden; act.setAttribute('aria-expanded', hb.hidden ? 'false' : 'true'); } }
                 else if (act.dataset.act === 'copycode' && inv) copy(inv.code.slice(0, 5) + '-' + inv.code.slice(5), T('coin_code_copied', 'Código copiado'));
                 else if (act.dataset.act === 'copylink' && inv) copy(inv.link, T('coin_link_copied', 'Enlace copiado'));
                 else if (act.dataset.act === 'share' && inv) {

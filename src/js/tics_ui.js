@@ -2538,10 +2538,12 @@
                 if (ctx.draftCover) payload.cover = ctx.draftCover;
                 apiCall('POST', '/api/saved', payload).then(function (r) {
                     if (!r.ok) { b.disabled = false; toastMsg((r.data && r.data.message) || CONFIG.translate('tic_save_failed', 'No se pudo guardar')); return; }
+                    try { if (savedSet) { savedSet.add(String(ctx.pubId)); paintSavedButtons(document); } } catch (e) { }
                     toastMsg(CONFIG.translate('tic_saved_to_list', 'Guardado en {{list}}').replace('{{list}}', name) + (ctx.draftCover && r.data && r.data.coverSaved === false ? ' · ' + CONFIG.translate('tic_list_cover_not_saved', 'sin foto de lista') : ''));
                     return apiCall('GET', '/api/saved/' + encodeURIComponent(me())).then(function (g) {
                         if (!sheetEl || saveCtx !== ctx) return;
                         ctx.lists = (g.data && g.data.lists) || ctx.lists;
+                        setSavedFromLists(ctx.lists);
                         renderSaveSheet();
                     });
                 });

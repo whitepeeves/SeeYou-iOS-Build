@@ -23,12 +23,12 @@
     <script defer src="config.js?v=28"></script>
     <script defer src="js/back_button.js?v=3"></script>
     <script defer src="js/daily_themes.js?v=7"></script>
-    <script defer src="js/tics_ui.js?v=56"></script>
+    <script defer src="js/tics_ui.js?v=57"></script>
     <script defer src="js/badges_ui.js?v=10"></script>
     <script defer src="js/qr_mini.js?v=1"></script>
     <script src="js/nomoney.js?v=2"></script>
-    <script defer src="js/coins_ui.js?v=34"></script>
-    <script defer src="js/coin_shop_ui.js?v=6"></script>
+    <script defer src="js/coins_ui.js?v=36"></script>
+    <script defer src="js/coin_shop_ui.js?v=69"></script>
     <script defer src="js/realtime.js?v=1"></script>
     <script defer src="js/admob_ui.js?v=5"></script>
     <script defer src="js/tics_archive.js?v=3"></script>
@@ -141,7 +141,7 @@
             width: 20%;
             pointer-events: none;
             transform: translateX(calc(var(--nav-index, 0) * 100%));
-            transition: transform 0.38s cubic-bezier(0.22, 0.8, 0.24, 1);
+            will-change: transform;
             z-index: 0;
         }
 
@@ -289,6 +289,12 @@
         .pf-toast.show { transform: translate(-50%, 0); opacity: 1; }
         @media (min-width: 901px) { .pf-top { padding-top: 22px; } .pf-toast { bottom: 32px; } .pf-viewer { padding-left: 80px; } }
         @media (prefers-reduced-motion: reduce) { .pf-hero, .pf-cell, .pf-skel, .pf-viewer.open { animation: none; } .pf-viewer .tic-card { transition: none; } }
+    
+        /* Sin animaciones mientras la página carga (evitaba el "tintineo"); se activan al estar listo. */
+        .bottom-nav-bar .nav-btn, .bottom-nav-bar .nav-btn .material-icons-outlined { transition: none; }
+        .bottom-nav-bar.is-ready .nav-btn { transition: color 0.2s ease, transform 0.22s ease; }
+        .bottom-nav-bar.is-ready .nav-btn .material-icons-outlined { transition: transform 0.22s ease; }
+        .bottom-nav-bar.is-ready .bottom-nav-indicator { transition: transform 0.32s cubic-bezier(0.4, 0, 0.2, 1); }
     </style>
     <!-- Google AdSense -->
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4230708127921610"
@@ -410,7 +416,9 @@
             (function () {
                 var nav = document.querySelector('.bottom-nav-bar');
                 if (!nav) return;
-                requestAnimationFrame(function () { nav.classList.add('is-ready'); nav.style.setProperty('--nav-index', 1); });
+                var pr = null; try { pr = sessionStorage.getItem('seeyou_nav_previous'); sessionStorage.removeItem('seeyou_nav_previous'); } catch (e) { }
+                nav.style.setProperty('--nav-index', (pr !== null && pr !== '' && isFinite(Number(pr))) ? Number(pr) : 1);
+                requestAnimationFrame(function () { requestAnimationFrame(function () { nav.classList.add('is-ready'); nav.style.setProperty('--nav-index', 1); }); });
             })();
 
             var esc = SocialUI.esc;

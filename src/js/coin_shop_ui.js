@@ -95,7 +95,7 @@
     function usesHTML(cfg) {
         return '<div class="cn-card"><h4>' + esc(T('shop_uses_title', 'Qué puedes hacer con ellas')) + '</h4>' +
             '<div class="cn-row"><div class="cn-ic">🚀</div><div><b>' + esc(T('shop_use_boost', 'Destacar un Tic')) + '</b><span>' + esc(T('shop_use_boost_desc', '{{c}} monedas: durante {{h}} h sale {{x}} veces más en los feeds. Desde el menú ⋯ de tu Tic.').replace('{{c}}', cfg.boost.coins).replace('{{h}}', cfg.boost.hours).replace('{{x}}', cfg.boost.multiplier)) + '</span></div></div>' +
-            '<div class="cn-row"><div class="cn-ic">🔥</div><div><b>' + esc(T('shop_use_streak', 'Restaurar una racha')) + '</b><span>' + esc(T('shop_use_streak_desc', 'Si pierdes la racha (hasta {{d}} días seguidos), puedes recuperarla. Cuanto más larga, más cuesta, pero poco: una de 5 días son unas 11 monedas y una de 100, unas 41.').replace('{{d}}', cfg.restore.maxMissed)) + '</span></div></div></div>';
+            '<div class="cn-row"><div class="cn-ic">🔥</div><div><b>' + esc(T('shop_use_streak', 'Restaurar una racha')) + '</b><span>' + esc(T('shop_use_streak_desc2', 'Si pierdes la racha (hasta {{d}} días seguidos), la recuperas con un protector. Los consigues gratis cada mes o con monedas en la pestaña Rachas.').replace('{{d}}', cfg.restore.maxMissed)) + '</span></div></div></div>';
     }
 
     /* ---------- comprar monedas ---------- */
@@ -116,7 +116,7 @@
             }).join('');
             html += '</div><div class="cn-card"><h4>' + esc(T('shop_uses_title', 'Qué puedes hacer con ellas')) + '</h4>' +
                 '<div class="cn-row"><div class="cn-ic">🚀</div><div><b>' + esc(T('shop_use_boost', 'Destacar un Tic')) + '</b><span>' + esc(T('shop_use_boost_desc', '{{c}} monedas: durante {{h}} h sale {{x}} veces más en los feeds. Desde el menú ⋯ de tu Tic.').replace('{{c}}', cfg.boost.coins).replace('{{h}}', cfg.boost.hours).replace('{{x}}', cfg.boost.multiplier)) + '</span></div></div>' +
-                '<div class="cn-row"><div class="cn-ic">🔥</div><div><b>' + esc(T('shop_use_streak', 'Restaurar una racha')) + '</b><span>' + esc(T('shop_use_streak_desc', 'Si pierdes la racha (hasta {{d}} días seguidos), puedes recuperarla. Cuanto más larga, más cuesta, pero poco: una de 5 días son unas 11 monedas y una de 100, unas 41.').replace('{{d}}', cfg.restore.maxMissed)) + '</span></div></div></div>';
+                '<div class="cn-row"><div class="cn-ic">🔥</div><div><b>' + esc(T('shop_use_streak', 'Restaurar una racha')) + '</b><span>' + esc(T('shop_use_streak_desc2', 'Si pierdes la racha (hasta {{d}} días seguidos), la recuperas con un protector. Los consigues gratis cada mes o con monedas en la pestaña Rachas.').replace('{{d}}', cfg.restore.maxMissed)) + '</span></div></div></div>';
             el.innerHTML = html;
             el.addEventListener('click', function (e) {
                 var b = e.target.closest('[data-pk]');
@@ -135,8 +135,9 @@
         ensureStyle();
         var old = document.querySelector('.shop-banner'); if (old) old.remove();
         var b = document.createElement('div'); b.className = 'shop-banner';
-        b.innerHTML = '<button class="sb-x" type="button" aria-label="Cerrar">×</button><b>🔥 ' + esc(label) + '</b><div>' + esc(info.free ? T('shop_restore_free', 'Usa tu salvavidas Premium de este mes: es gratis.') : T('shop_restore_text', 'Puedes recuperarla por {{c}} monedas.').replace('{{c}}', info.cost)) + '</div>' +
-            '<div class="sb-row"><button class="go" type="button">' + esc(T('shop_restore_btn', 'Restaurar')) + '</button><button class="no" type="button">' + esc(T('shop_restore_no', 'Ahora no')) + '</button></div>';
+        var goTxt = info.free ? T('shop_restore_btn', 'Restaurar') : T('st_buy_restore', 'Comprar y restaurar · {{c}}').replace('{{c}}', info.buyPrice || info.cost || '');
+        b.innerHTML = '<button class="sb-x" type="button" aria-label="Cerrar">×</button><b>🔥 ' + esc(label) + '</b><div>' + esc(info.free ? T('shop_restore_protector', 'Usa un protector (te quedan {{n}}).').replace('{{n}}', info.protectors || 1) : T('shop_restore_buy', 'No te quedan protectores. Puedes comprar uno y usarlo ahora.')) + '</div>' +
+            '<div class="sb-row"><button class="go" type="button">' + esc(goTxt) + '</button><button class="no" type="button">' + esc(T('shop_restore_no', 'Ahora no')) + '</button></div>';
         function close(remember) { if (remember) { try { sessionStorage.setItem(dismissKey, '1'); } catch (e) { } } b.remove(); }
         b.querySelector('.sb-x').onclick = function () { close(true); };
         b.querySelector('.no').onclick = function () { close(true); };
@@ -145,11 +146,11 @@
             onGo().then(function (r) {
                 if (r.ok) { close(true); toast(T('shop_restore_done', '¡Racha restaurada!')); setTimeout(function () { try { window.location.reload(); } catch (e) { } }, 900); }
                 else {
-                    g.disabled = false; g.textContent = T('shop_restore_btn', 'Restaurar'); toast(r.data.message || T('shop_restore_fail', 'No se pudo restaurar'));
+                    g.disabled = false; g.textContent = goTxt; toast(r.data.message || T('shop_restore_fail', 'No se pudo restaurar'));
                     if (r.status === 402 && window.SeeYouAdMob && SeeYouAdMob.mountOffer && !b.querySelector('.rw-offer')) {
                         var uid = ''; try { uid = localStorage.getItem('current_user_id') || localStorage.getItem('current_user') || ''; } catch (e) { }
                         var slot = document.createElement('div'); b.insertBefore(slot, b.querySelector('.sb-row'));
-                        SeeYouAdMob.mountOffer(slot, uid, { need: Number(info.cost) || 0, onEarned: function () { slot.remove(); g.click(); } });
+                        SeeYouAdMob.mountOffer(slot, uid, { need: Number(info.buyPrice || info.cost) || 0, onEarned: function () { slot.remove(); g.click(); } });
                     }
                 }
             });
@@ -162,7 +163,7 @@
             if (!r.ok || !i.lost || !i.canRestore) return;
             var key = 'seeyou-restore-dismiss:' + i.days + ':' + i.missed;
             try { if (sessionStorage.getItem(key)) return; } catch (e) { }
-            restoreCard(i, T('shop_restore_title', 'Has perdido tu racha de {{d}} días').replace('{{d}}', i.days), function () { return call('POST', '/api/streak/restore', {}); }, key);
+            restoreCard(i, T('shop_restore_title', 'Has perdido tu racha de {{d}} días').replace('{{d}}', i.days), function () { return call('POST', '/api/streak/restore', { buy: !i.free }); }, key);
         });
     }
     function chatStreakHint(friendId) {
@@ -172,43 +173,73 @@
             if (!r.ok || !i.lost || !i.canRestore) return;
             var key = 'seeyou-restore-dismiss:chat:' + friendId + ':' + i.days + ':' + i.missed;
             try { if (sessionStorage.getItem(key)) return; } catch (e) { }
-            restoreCard(i, T('shop_restore_chat_title', 'Habéis perdido vuestra racha de {{d}} días').replace('{{d}}', i.days), function () { return call('POST', '/api/streak/restore', { friendId: friendId }); }, key);
+            restoreCard(i, T('shop_restore_chat_title', 'Habéis perdido vuestra racha de {{d}} días').replace('{{d}}', i.days), function () { return call('POST', '/api/streak/restore', { friendId: friendId, buy: !i.free }); }, key);
         });
     }
 
-    /* ---------- salvavidas de racha (Premium) ---------- */
-    function showLifesavers(friendId) {
-        ensureStyle();
-        var old = document.getElementById('sy-ls-sheet'); if (old) old.remove();
-        call('GET', '/api/streak/lifesavers' + (friendId ? '?friendId=' + encodeURIComponent(friendId) : '')).then(function (r) {
-            if (!r.ok) { toast(r.data.message || T('generic_connection_error', 'Error de conexión')); return; }
-            var d = r.data, lines = [];
-            if (!d.premium) {
-                lines.push(T('shop_ls_free_user', 'Con Premium tienes un salvavidas al mes para tu racha de Tics y otro por cada chat con racha: restauran la racha perdida sin gastar monedas.'));
-            } else if (friendId) {
-                var c = d.chat || { remaining: 0, total: 1 };
-                lines.push(T('shop_ls_chat_left', 'Salvavidas de este chat este mes: {{n}} de {{t}}').replace('{{n}}', c.remaining).replace('{{t}}', c.total));
-            } else {
-                var p = d.profile || { remaining: 0, total: 1 };
-                lines.push(T('shop_ls_profile_left', 'Salvavidas de tu racha de Tics este mes: {{n}} de {{t}}').replace('{{n}}', p.remaining).replace('{{t}}', p.total));
-                lines.push(T('shop_ls_chats_note', 'Además tienes uno al mes en cada chat con racha. Lo ves al tocar la racha dentro del chat.'));
+    /* ---------- protectores de racha (pestaña "Rachas" de las monedas) ---------- */
+    function coinDot(n) { return '<svg width="' + n + '" height="' + n + '" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#F5B82E"/><circle cx="32" cy="32" r="22" fill="#FFE07A"/></svg>'; }
+    function streakCss() {
+        if (document.getElementById('shop-streak-style')) return;
+        var st = document.createElement('style'); st.id = 'shop-streak-style';
+        st.textContent = '.sk-card{border:1px solid var(--cn-border,#E3E7EF);border-radius:18px;padding:16px;margin:0 0 12px;display:flex;flex-direction:column;gap:14px}' +
+            '.sk-h{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:800}.sk-ic{width:38px;height:38px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:20px;flex:none}' +
+            '.sk-nums{display:flex;gap:10px}.sk-n{flex:1;border-radius:14px;padding:12px}.sk-n b{display:block;font-size:28px;font-weight:900;line-height:1}.sk-n b small{font-size:15px;font-weight:700}.sk-n span{display:block;font-size:13px;font-weight:700;margin-top:4px}' +
+            '.sk-n.free{background:#FFF3D6;color:#7A4E00}.sk-n.own{background:var(--cn-soft,#F4F6FB);color:var(--cn-text,#1B3A5C)}' +
+            '.sk-buy{appearance:none;border:0;border-radius:999px;padding:14px 18px;font:800 15px system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;background:#1B3A5C;color:#fff;width:100%}.sk-buy[disabled]{opacity:.55}' +
+            '.sk-buy.alt{background:transparent;color:#1B3A5C;border:1.5px solid #1B3A5C}' +
+            '.sk-ov{position:fixed;inset:0;z-index:30000;background:rgba(9,16,28,.55);display:flex;align-items:flex-end;justify-content:center}.sk-sheet{width:100%;max-width:520px;background:var(--app-surface,#fff);color:var(--app-text,#1D1B20);border-radius:26px 26px 0 0;padding:16px 20px calc(24px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:16px;font-family:inherit}' +
+            '.sk-lad{border:1px solid rgba(128,128,128,.25);border-radius:16px;overflow:hidden}.sk-lad div{display:flex;padding:13px 14px;font-size:15px;color:#5B6577}.sk-lad div+div{border-top:1px solid rgba(128,128,128,.25)}.sk-lad div:first-child{background:#EAF1FF;color:#1B3A5C;font-weight:800}.sk-lad span{margin-left:auto;font-weight:800}' +
+            '.sk-bal{display:flex;justify-content:space-between;background:rgba(128,128,128,.12);border-radius:14px;padding:13px 14px;font-size:15px}.sk-cancel{background:none;border:0;color:#2F6FDD;font:700 14.5px system-ui,sans-serif;padding:4px;cursor:pointer}';
+        document.head.appendChild(st);
+    }
+    function ladder(kind, bought) { var base = kind === 'chat' ? 10 : 20, step = kind === 'chat' ? 2 : 4; return [0, 1, 2].map(function (i) { return base + step * (bought + i); }); }
+    function mountStreaks(el, userId, onBalance) {
+        if (!el) return;
+        streakCss();
+        el.innerHTML = '<div class="cn-empty">' + esc(T('tic_loading', 'Cargando…')) + '</div>';
+        function draw(d) {
+            function card(kind, w, icon, bg, title, alt) {
+                return '<div class="sk-card"><div class="sk-h"><div class="sk-ic" style="background:' + bg + '">' + icon + '</div>' + esc(title) + '</div>' +
+                    '<div class="sk-nums"><div class="sk-n free"><b>' + w.free + '<small> / ' + w.freeTotal + '</small></b><span>' + esc(T('st_free', 'Gratis este mes')) + '</span></div>' +
+                    '<div class="sk-n own"><b>' + w.stock + '</b><span>' + esc(T('st_bought', 'Comprados')) + '</span></div></div>' +
+                    '<button type="button" class="sk-buy' + (alt ? ' alt' : '') + '" data-kind="' + kind + '">' + esc(T('st_buy', 'Comprar · {{c}}').replace('{{c}}', w.price)) + coinDot(18) + '</button></div>';
             }
-            lines.push(T('shop_ls_renew', 'Se renuevan el día 1 de cada mes.'));
-            var ov = document.createElement('div'); ov.id = 'sy-ls-sheet';
-            ov.style.cssText = 'position:fixed;inset:0;z-index:30000;background:rgba(9,16,28,.55);display:flex;align-items:center;justify-content:center;padding:18px';
-            ov.innerHTML = '<div style="background:var(--app-surface,#fff);color:var(--app-text,#1D1B20);border-radius:20px;max-width:380px;width:100%;padding:20px 20px 16px;box-shadow:0 20px 60px rgba(0,0,0,.3);font-family:inherit">' +
-                '<div style="font-size:18px;font-weight:800;margin-bottom:10px">' + esc(T('shop_ls_title', 'Salvavidas de racha')) + '</div>' +
-                lines.map(function (l) { return '<p style="margin:0 0 8px;font-size:14.5px;line-height:1.45">' + esc(l) + '</p>'; }).join('') +
-                '<div style="display:flex;gap:10px;margin-top:14px">' +
-                (d.premium ? '' : '<button type="button" data-a="up" style="flex:1;border:0;border-radius:999px;padding:11px 14px;font:800 14px system-ui,sans-serif;background:#1B3A5C;color:#fff;cursor:pointer">' + esc(T('pm_buy', 'Hazte Premium')) + '</button>') +
-                '<button type="button" data-a="ok" style="flex:1;border:1px solid rgba(128,128,128,.35);border-radius:999px;padding:11px 14px;font:700 14px system-ui,sans-serif;background:transparent;color:inherit;cursor:pointer">' + esc(T('ch_continue', 'Continuar')) + '</button></div></div>';
-            function close() { try { ov.remove(); } catch (e) { } }
-            ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
-            ov.querySelector('[data-a="ok"]').onclick = close;
-            var up = ov.querySelector('[data-a="up"]');
-            if (up) up.onclick = function () { close(); try { if (window.SeePremium && SeePremium.promptUpgrade) SeePremium.promptUpgrade(T('shop_ls_title', 'Salvavidas de racha')); } catch (e) { } };
-            document.body.appendChild(ov);
-        });
+            el.innerHTML = card('chat', d.chat, '💬', '#DBEAFE', T('st_chat_title', 'Protectores de chat'), false) + card('tic', d.tic, '🔥', '#FFEDD5', T('st_tic_title', 'Protectores de racha de Tics'), true);
+        }
+        function load() { return call('GET', '/api/streak/protectors').then(function (r) { if (!el.isConnected) return; if (!r.ok) { el.innerHTML = '<div class="cn-empty">' + esc(r.data.message || T('generic_connection_error', 'Error de conexión')) + '</div>'; return; } draw(r.data); }); }
+        el.onclick = function (e) {
+            var b = e.target.closest('.sk-buy'); if (!b || b.disabled) return;
+            confirmBuy(b.dataset.kind);
+        };
+        function confirmBuy(kind) {
+            Promise.all([call('GET', '/api/streak/protectors'), call('GET', '/api/coins/' + encodeURIComponent(userId) + '?limit=1')]).then(function (rs) {
+                if (!rs[0].ok) { toast(rs[0].data.message || T('generic_connection_error', 'Error de conexión')); return; }
+                var w = rs[0].data[kind], bal = Number(rs[1].data && rs[1].data.balance) || 0, lad = ladder(kind, w.boughtMonth);
+                var ov = document.createElement('div'); ov.className = 'sk-ov';
+                ov.innerHTML = '<div class="sk-sheet"><div style="font-size:19px;font-weight:800">' + esc(kind === 'chat' ? T('st_chat_title', 'Protectores de chat') : T('st_tic_title', 'Protectores de racha de Tics')) + '</div>' +
+                    '<div class="sk-lad"><div>' + esc(T('st_next', 'Siguiente')) + '<span>' + lad[0] + '</span></div><div>' + esc(T('st_then', 'Después')) + '<span>' + lad[1] + '</span></div><div>' + esc(T('st_then', 'Después')) + '<span>' + lad[2] + '</span></div></div>' +
+                    '<div class="sk-bal"><span>' + esc(T('st_my_coins', 'Tus monedas')) + '</span><b>' + bal + ' <span style="color:#5B6577;font-weight:700">→ ' + (bal - w.price) + '</span></b></div>' +
+                    '<button type="button" class="sk-buy" data-go="1"' + (bal < w.price ? ' disabled' : '') + '>' + esc(T('st_buy_for', 'Comprar por {{c}}').replace('{{c}}', w.price)) + coinDot(18) + '</button>' +
+                    '<button type="button" class="sk-cancel" data-no="1">' + esc(T('cr_dialog_cancel', 'Cancelar')) + '</button></div>';
+                function close() { try { ov.remove(); } catch (e2) { } }
+                ov.addEventListener('click', function (e3) { if (e3.target === ov || e3.target.closest('[data-no]')) close(); });
+                ov.querySelector('[data-go]').onclick = function () {
+                    var g = this; g.disabled = true;
+                    call('POST', '/api/streak/protectors/buy', { kind: kind }).then(function (r) {
+                        if (r.ok) { close(); toast(T('st_bought_ok', 'Protector comprado')); draw(r.data); if (onBalance && r.data.balance != null) onBalance(r.data.balance); }
+                        else { g.disabled = false; toast(r.data.message || T('generic_connection_error', 'Error de conexión')); }
+                    });
+                };
+                document.body.appendChild(ov);
+            });
+        }
+        load();
+    }
+    // Al tocar la racha (perfil o chat) se abre la pestaña Rachas de las monedas.
+    function showLifesavers() {
+        var uid = ''; try { uid = localStorage.getItem('current_user_id') || ''; } catch (e) { }
+        try { if (window.SeeYouCoins && SeeYouCoins.openSheet && uid) SeeYouCoins.openSheet(uid, 'streaks'); } catch (e) { }
     }
 
     // Vuelta desde el pago (Stripe)
@@ -218,5 +249,5 @@
         if (q === 'ok') { document.addEventListener('DOMContentLoaded', function () { toast(T('shop_paid', '¡Pago recibido! Tus monedas llegan en unos segundos.')); }); }
     } catch (e) { }
 
-    window.SeeYouShop = { mountShop: mountShop, checkStreakBanner: checkStreakBanner, chatStreakHint: chatStreakHint, showLifesavers: showLifesavers };
+    window.SeeYouShop = { mountShop: mountShop, checkStreakBanner: checkStreakBanner, chatStreakHint: chatStreakHint, showLifesavers: showLifesavers, mountStreaks: mountStreaks };
 })();
