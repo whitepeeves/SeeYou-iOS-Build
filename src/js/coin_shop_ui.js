@@ -131,31 +131,86 @@
     }
 
     /* ---------- restaurar racha ---------- */
+    var CHECK = '<svg viewBox="0 0 24 24" width="58" height="58" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="rs-tick" pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
     function restoreCard(info, label, onGo, dismissKey) {
-        ensureStyle();
-        var old = document.querySelector('.shop-banner'); if (old) old.remove();
-        var b = document.createElement('div'); b.className = 'shop-banner';
-        var goTxt = info.free ? T('shop_restore_btn', 'Restaurar') : T('st_buy_restore', 'Comprar y restaurar · {{c}}').replace('{{c}}', info.buyPrice || info.cost || '');
-        b.innerHTML = '<button class="sb-x" type="button" aria-label="Cerrar">×</button><b>🔥 ' + esc(label) + '</b><div>' + esc(info.free ? T('shop_restore_protector', 'Usa un protector (te quedan {{n}}).').replace('{{n}}', info.protectors || 1) : T('shop_restore_buy', 'No te quedan protectores. Puedes comprar uno y usarlo ahora.')) + '</div>' +
-            '<div class="sb-row"><button class="go" type="button">' + esc(goTxt) + '</button><button class="no" type="button">' + esc(T('shop_restore_no', 'Ahora no')) + '</button></div>';
-        function close(remember) { if (remember) { try { sessionStorage.setItem(dismissKey, '1'); } catch (e) { } } b.remove(); }
-        b.querySelector('.sb-x').onclick = function () { close(true); };
-        b.querySelector('.no').onclick = function () { close(true); };
-        b.querySelector('.go').onclick = function () {
-            var g = b.querySelector('.go'); g.disabled = true; g.textContent = '…';
+        ensureStyle(); restoreCss();
+        var old = document.querySelector('.rs-ov'); if (old) old.remove();
+        var have = info.free ? (info.protectors || 1) : 0;
+        var goTxt = info.free ? T('st_use_protector', 'Usar protector') : T('st_get_protector', 'Conseguir protector');
+        var ov = document.createElement('div'); ov.className = 'rs-ov';
+        ov.innerHTML = '<div class="rs-sheet" role="dialog" aria-modal="true"><div class="rs-flame dead"><div class="rs-fire"></div></div>' +
+            '<div class="rs-title">' + esc(label) + '</div>' +
+            '<div class="rs-chip ' + (have ? 'own' : 'none') + '"><span class="rs-sh">🛡️</span><span class="rs-n"><b class="o">' + have + '</b></span></div>' +
+            '<button class="rs-go" type="button">' + esc(goTxt) + '</button>' +
+            '<button class="rs-no" type="button">' + esc(T('shop_restore_no', 'Ahora no')) + '</button></div>';
+        function close(remember) {
+            if (remember) { try { sessionStorage.setItem(dismissKey, '1'); } catch (e) { } }
+            if (ov._c) return; ov._c = true; ov.classList.add('is-closing');
+            setTimeout(function () { try { ov.remove(); } catch (e) { } }, 280);
+        }
+        ov.querySelector('.rs-no').onclick = function () { close(true); };
+        ov.querySelector('.rs-go').onclick = function () {
+            if (!have) { close(false); setTimeout(function () { try { showLifesavers(); } catch (e) { } }, 220); return; }   // sin protectores: se consiguen en la pestaña Rachas
+            var g = ov.querySelector('.rs-go'); g.disabled = true; g.textContent = '…';
             onGo().then(function (r) {
-                if (r.ok) { close(true); toast(T('shop_restore_done', '¡Racha restaurada!')); setTimeout(function () { try { window.location.reload(); } catch (e) { } }, 900); }
-                else {
-                    g.disabled = false; g.textContent = goTxt; toast(r.data.message || T('shop_restore_fail', 'No se pudo restaurar'));
-                    if (r.status === 402 && window.SeeYouAdMob && SeeYouAdMob.mountOffer && !b.querySelector('.rw-offer')) {
-                        var uid = ''; try { uid = localStorage.getItem('current_user_id') || localStorage.getItem('current_user') || ''; } catch (e) { }
-                        var slot = document.createElement('div'); b.insertBefore(slot, b.querySelector('.sb-row'));
-                        SeeYouAdMob.mountOffer(slot, uid, { need: Number(info.buyPrice || info.cost) || 0, onEarned: function () { slot.remove(); g.click(); } });
-                    }
-                }
+                if (r.ok) {
+                    try { sessionStorage.setItem(dismissKey, '1'); } catch (e) { }
+                    var fl = ov.querySelector('.rs-flame'), n = ov.querySelector('.rs-n');
+                    ov.querySelector('.rs-sh').classList.add('used');
+                    n.innerHTML = '<b class="o out">' + have + '</b><b class="o in">' + (have - 1) + '</b>';   // el numero baja con un giro
+                    g.classList.add('gone'); ov.querySelector('.rs-no').classList.add('gone');
+                    setTimeout(function () {
+                        fl.classList.remove('dead'); fl.classList.add('ok');   // el fuego apagado se enciende
+                        try { if (ov._anim) { ov._anim.setSpeed(1.6); setTimeout(function () { try { ov._anim.setSpeed(1); } catch (e) { } }, 900); } } catch (e) { }
+                        var t = ov.querySelector('.rs-title'); t.classList.add('swap'); t.textContent = T('shop_restore_done', '¡Racha restaurada!');
+                    }, 520);
+                    setTimeout(function () { close(false); try { window.location.reload(); } catch (e) { } }, 1900);
+                } else { g.disabled = false; g.textContent = goTxt; toast(r.data.message || T('shop_restore_fail', 'No se pudo restaurar')); }
             });
         };
-        document.body.appendChild(b);
+        document.body.appendChild(ov);
+        mountFire(ov.querySelector('.rs-fire'), function (anim) { ov._anim = anim; try { if (ov.querySelector('.rs-flame.dead')) anim.setSpeed(0.3); } catch (e) { } });
+    }
+    /* El mismo fueguito animado (Lottie) que la racha del perfil; si no carga, el emoji. */
+    function mountFire(el, onAnim) {
+        if (!el) return;
+        function fallback() { if (el.isConnected && !el.querySelector('svg')) el.innerHTML = '<span class="rs-emo">🔥</span>'; }
+        function go() {
+            try { var an = window.lottie.loadAnimation({ container: el, renderer: 'svg', loop: true, autoplay: true, path: 'assets/fire.json' }); if (onAnim) onAnim(an); } catch (e) { fallback(); }
+        }
+        setTimeout(fallback, 3000);
+        if (window.lottie) { go(); return; }
+        var sc = document.createElement('script');
+        sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/bodymovin/5.10.2/lottie.min.js';
+        sc.onload = go; sc.onerror = fallback;
+        document.head.appendChild(sc);
+    }
+    function restoreCss() {
+        if (document.getElementById('shop-restore-style')) return;
+        var st = document.createElement('style'); st.id = 'shop-restore-style';
+        st.textContent = '.rs-ov{position:fixed;inset:0;z-index:2147483100;background:rgba(9,16,28,.62);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);display:flex;align-items:flex-end;justify-content:center;animation:rsFade .25s ease both}' +
+            '.rs-sheet{width:100%;max-width:440px;box-sizing:border-box;background:var(--app-surface,#fff);color:var(--app-text,#1D1B20);border-radius:28px 28px 0 0;padding:28px 22px calc(26px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;animation:rsUp .5s cubic-bezier(.2,.9,.25,1.02) both;font-family:system-ui,-apple-system,sans-serif;overflow:hidden}' +
+            '.rs-flame{position:relative;width:132px;height:132px;display:flex;align-items:center;justify-content:center;margin:-6px 0 -10px;animation:rsPop .65s cubic-bezier(.2,1.4,.4,1) .12s both}' +
+            '.rs-flame:before{content:"";position:absolute;left:50%;top:56%;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;background:radial-gradient(circle,rgba(251,146,60,.34),rgba(251,146,60,0) 68%);animation:rsGlowF 2.2s ease-in-out infinite}' +
+            '.rs-fire{position:relative;width:132px;height:132px;opacity:1;filter:grayscale(0) brightness(1) drop-shadow(0 6px 10px rgba(255,121,24,.4));transition:filter 1.1s ease,opacity 1.1s ease}.rs-flame.dead .rs-fire{opacity:.85;filter:grayscale(1) brightness(.92) drop-shadow(0 6px 10px rgba(255,121,24,0))}.rs-flame.dead:before{opacity:0!important;animation:none}.rs-flame:before{transition:opacity 1s ease}.rs-fire svg{display:block}.rs-emo{font-size:80px;line-height:132px;display:block;text-align:center;animation:rsFlick 1.4s ease-in-out infinite}' +
+            '.rs-flame:after{content:"";position:absolute;left:50%;top:56%;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;border:3px solid rgba(249,115,22,.55);opacity:0;pointer-events:none}' +
+            '.rs-flame.ok{animation:rsBounce .7s cubic-bezier(.2,1.4,.4,1) both}.rs-flame.ok:after{animation:rsBurst .9s ease-out both}' +
+            '.rs-title{font-size:23px;font-weight:900;line-height:1.2;letter-spacing:-.01em;max-width:300px;animation:rsRise .5s ease .3s both}.rs-title.swap{animation:rsRise .45s ease both}' +
+            '.rs-chip{display:inline-flex;align-items:center;gap:10px;border-radius:999px;padding:8px 22px;font-size:26px;font-weight:900;animation:rsPop .55s cubic-bezier(.2,1.4,.4,1) .42s both}.rs-chip.own{background:#FFF3D6;color:#7A4E00}.rs-chip.none{background:#EEF1F6;color:#8A93A5}.rs-chip.none .rs-sh{filter:grayscale(1);opacity:.7}' +
+            '.rs-sh{display:inline-block;animation:rsWiggle 3.2s ease-in-out 1.6s infinite}.rs-sh.used{animation:rsUsed .5s ease both}' +
+            '.rs-n{position:relative;display:inline-block;height:1.15em;line-height:1.15em;min-width:.7em;overflow:hidden;text-align:center}.rs-n b{display:block;font-weight:900}.rs-n b.out{animation:rsOut .45s ease .1s both}.rs-n b.in{position:absolute;left:0;right:0;top:0;animation:rsIn .45s ease .1s both}' +
+            '.rs-go{position:relative;overflow:hidden;appearance:none;border:0;width:100%;border-radius:999px;padding:17px 20px;font:900 17px system-ui,sans-serif;color:#fff;background:linear-gradient(180deg,#FB923C,#E8651A);box-shadow:0 12px 26px -10px rgba(232,101,26,.8);cursor:pointer;margin-top:4px;transition:transform .12s,opacity .3s,max-height .35s,padding .35s,margin .35s;animation:rsRise .5s ease .52s both}' +
+            '.rs-go:after{content:"";position:absolute;top:0;bottom:0;width:60px;left:-80px;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-18deg);animation:rsShine 3.6s ease-in-out 1.6s infinite}.rs-go:active{transform:scale(.97)}.rs-go[disabled]{opacity:.7}' +
+            '.rs-no{appearance:none;background:none;border:0;color:#8A93A5;font:600 13.5px system-ui,sans-serif;padding:6px 14px;cursor:pointer;animation:rsRise .5s ease .62s both;transition:opacity .3s}' +
+            '.rs-go.gone,.rs-no.gone{animation:none!important;opacity:0;pointer-events:none;max-height:0;padding-top:0;padding-bottom:0;margin:-8px 0}' +
+            '.rs-ov.is-closing{animation:rsFadeOut .26s ease both;pointer-events:none}.rs-ov.is-closing .rs-sheet{animation:rsDown .28s cubic-bezier(.4,0,.8,.6) both}' +
+            '@keyframes rsFade{from{opacity:0}to{opacity:1}}@keyframes rsFadeOut{from{opacity:1}to{opacity:0}}@keyframes rsUp{from{transform:translateY(100%)}to{transform:none}}@keyframes rsDown{from{transform:none}to{transform:translateY(105%)}}' +
+            '@keyframes rsPop{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}@keyframes rsRise{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}@keyframes rsFlick{0%,100%{transform:scale(1) rotate(-3deg)}50%{transform:scale(1.1) rotate(3deg)}}' +
+            '@keyframes rsRing{0%{transform:scale(1);opacity:.8}100%{transform:scale(1.55);opacity:0}}@keyframes rsBurst{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.9);opacity:0}}@keyframes rsBounce{0%{transform:scale(.8)}60%{transform:scale(1.12)}100%{transform:scale(1)}}@keyframes rsDraw{to{stroke-dashoffset:0}}@keyframes rsGlowF{0%,100%{opacity:.7;transform:scale(1)}50%{opacity:1;transform:scale(1.12)}}@keyframes rsBlaze{0%{filter:drop-shadow(0 6px 10px rgba(255,121,24,.4)) brightness(1)}40%{filter:drop-shadow(0 0 26px rgba(255,160,40,.95)) brightness(1.25)}100%{filter:drop-shadow(0 6px 10px rgba(255,121,24,.4)) brightness(1)}}' +
+            '@keyframes rsWiggle{0%,86%,100%{transform:rotate(0)}90%{transform:rotate(-14deg)}94%{transform:rotate(12deg)}97%{transform:rotate(-6deg)}}@keyframes rsUsed{0%{transform:scale(1)}40%{transform:scale(1.35) rotate(-10deg)}100%{transform:scale(1)}}' +
+            '@keyframes rsOut{to{transform:translateY(-100%);opacity:0}}@keyframes rsIn{from{transform:translateY(100%);opacity:0}to{transform:none;opacity:1}}@keyframes rsShine{0%,60%{left:-80px}100%{left:120%}}' +
+            '@media(prefers-reduced-motion:reduce){.rs-ov,.rs-sheet,.rs-flame,.rs-flame:before,.rs-flame:after,.rs-fire,.rs-emo,.rs-title,.rs-chip,.rs-sh,.rs-go,.rs-go:after,.rs-no,.rs-n b,.rs-tick,.rs-ov.is-closing,.rs-ov.is-closing .rs-sheet{animation:none!important}.rs-tick{stroke-dashoffset:0}}';
+        document.head.appendChild(st);
     }
     function checkStreakBanner() {
         call('GET', '/api/streak/restore-info').then(function (r) {
@@ -163,7 +218,7 @@
             if (!r.ok || !i.lost || !i.canRestore) return;
             var key = 'seeyou-restore-dismiss:' + i.days + ':' + i.missed;
             try { if (sessionStorage.getItem(key)) return; } catch (e) { }
-            restoreCard(i, T('shop_restore_title', 'Has perdido tu racha de {{d}} días').replace('{{d}}', i.days), function () { return call('POST', '/api/streak/restore', { buy: !i.free }); }, key);
+            restoreCard(i, T('shop_restore_title', 'Has perdido tu racha de {{d}} días').replace('{{d}}', i.days), function () { return call('POST', '/api/streak/restore', { buy: false }); }, key);
         });
     }
     function chatStreakHint(friendId) {
@@ -173,7 +228,7 @@
             if (!r.ok || !i.lost || !i.canRestore) return;
             var key = 'seeyou-restore-dismiss:chat:' + friendId + ':' + i.days + ':' + i.missed;
             try { if (sessionStorage.getItem(key)) return; } catch (e) { }
-            restoreCard(i, T('shop_restore_chat_title', 'Habéis perdido vuestra racha de {{d}} días').replace('{{d}}', i.days), function () { return call('POST', '/api/streak/restore', { friendId: friendId, buy: !i.free }); }, key);
+            restoreCard(i, T('shop_restore_chat_title', 'Habéis perdido vuestra racha de {{d}} días').replace('{{d}}', i.days), function () { return call('POST', '/api/streak/restore', { friendId: friendId, buy: false }); }, key);
         });
     }
 
@@ -188,7 +243,7 @@
             '.sk-n.free{background:#FFF3D6;color:#7A4E00}.sk-n.own{background:var(--cn-soft,#F4F6FB);color:var(--cn-text,#1B3A5C)}' +
             '.sk-buy{appearance:none;border:0;border-radius:999px;padding:14px 18px;font:800 15px system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;background:#1B3A5C;color:#fff;width:100%}.sk-buy[disabled]{opacity:.55}' +
             '.sk-buy.alt{background:transparent;color:#1B3A5C;border:1.5px solid #1B3A5C}' +
-            '.sk-ov{position:fixed;inset:0;z-index:2147483200;background:rgba(9,16,28,.55);display:flex;align-items:flex-end;justify-content:center}.sk-sheet{width:100%;max-width:520px;background:var(--app-surface,#fff);color:var(--app-text,#1D1B20);border-radius:26px 26px 0 0;padding:16px 20px calc(24px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:16px;font-family:inherit}' +
+            '.sk-ov{position:fixed;inset:0;z-index:2147483200;background:rgba(9,16,28,.55);display:flex;align-items:flex-end;justify-content:center;animation:skFade .22s ease both}.sk-ov .sk-sheet{animation:skUp .4s cubic-bezier(.2,.9,.25,1.02) both}.sk-ov.is-closing{animation:skFadeOut .24s ease both;pointer-events:none}.sk-ov.is-closing .sk-sheet{animation:skDown .26s cubic-bezier(.4,0,.8,.6) both}@keyframes skFade{from{opacity:0}to{opacity:1}}@keyframes skFadeOut{from{opacity:1}to{opacity:0}}@keyframes skUp{from{transform:translateY(100%)}to{transform:none}}@keyframes skDown{from{transform:none}to{transform:translateY(105%)}}@media(prefers-reduced-motion:reduce){.sk-ov,.sk-ov .sk-sheet,.sk-ov.is-closing,.sk-ov.is-closing .sk-sheet{animation:none}}.sk-sheet{width:100%;max-width:520px;background:var(--app-surface,#fff);color:var(--app-text,#1D1B20);border-radius:26px 26px 0 0;padding:16px 20px calc(24px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:16px;font-family:inherit}' +
             '.sk-lad{border:1px solid rgba(128,128,128,.25);border-radius:16px;overflow:hidden}.sk-lad div{display:flex;padding:13px 14px;font-size:15px;color:#5B6577}.sk-lad div+div{border-top:1px solid rgba(128,128,128,.25)}.sk-lad div:first-child{background:#EAF1FF;color:#1B3A5C;font-weight:800}.sk-lad span{margin-left:auto;font-weight:800}' +
             '.sk-bal{display:flex;justify-content:space-between;background:rgba(128,128,128,.12);border-radius:14px;padding:13px 14px;font-size:15px}.sk-cancel{background:none;border:0;color:#2F6FDD;font:700 14.5px system-ui,sans-serif;padding:4px;cursor:pointer}';
         document.head.appendChild(st);
@@ -222,7 +277,7 @@
                     '<div class="sk-bal"><span>' + esc(T('st_my_coins', 'Tus monedas')) + '</span><b>' + bal + ' <span style="color:#5B6577;font-weight:700">→ ' + (bal - w.price) + '</span></b></div>' +
                     '<button type="button" class="sk-buy" data-go="1"' + (bal < w.price ? ' disabled' : '') + '>' + esc(T('st_buy_for', 'Comprar por {{c}}').replace('{{c}}', w.price)) + coinDot(18) + '</button>' +
                     '<button type="button" class="sk-cancel" data-no="1">' + esc(T('cr_dialog_cancel', 'Cancelar')) + '</button></div>';
-                function close() { try { ov.remove(); } catch (e2) { } }
+                function close() { if (ov._c) return; ov._c = true; ov.classList.add('is-closing'); setTimeout(function () { try { ov.remove(); } catch (e2) { } }, 280); }
                 ov.addEventListener('click', function (e3) { if (e3.target === ov || e3.target.closest('[data-no]')) close(); });
                 ov.querySelector('[data-go]').onclick = function () {
                     var g = this; g.disabled = true;
