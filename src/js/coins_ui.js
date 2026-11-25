@@ -279,6 +279,7 @@
         invited_bonus: function () { return [T('coin_reason_invited_bonus_title', 'Bono de bienvenida'), T('coin_reason_invited_bonus_sub', 'Por unirte con una invitación')]; },
         rebalance: function () { return [T('coin_reason_rebalance_title', 'Ajuste de la economía'), T('coin_reason_rebalance_sub', 'Las recompensas se han reequilibrado')]; },
         premium_daily: function () { return [T('coin_reason_premium_daily_title', 'Premium'), T('coin_reason_premium_daily_sub', 'Tus 4 monedas diarias')]; },
+        support_gift: function () { return [T('coin_reason_support_gift_title', 'Regalito del equipo'), T('coin_reason_support_gift_sub', 'Gracias por usar SeeYou')]; },
         daily_gift: function () { return [T('coin_reason_daily_gift_title', 'Regalo diario'), T('coin_reason_daily_gift_sub', 'Monedas gratis del día')]; },
         admin_grant: function () { return [T('coin_reason_admin_grant_title', 'Regalo de SeeYou'), T('coin_reason_admin_grant_sub', 'Monedas añadidas por el equipo')]; },
         banner_image: function () { return [T('coin_reason_banner_image_title', 'Banner con imagen'), T('coin_reason_banner_image_sub', 'Cobro diario')]; },
@@ -362,13 +363,9 @@
         var pct = Math.min(100, Math.round((a.progress / a.unitsPerCoin) * 100));
         var invite = r.invite;
         var last = invite.milestones[invite.milestones.length - 1];
-        return '<div id="cn-rewarded"></div><div id="cn-shop"></div><div class="cn-card cn-ads-card"><h4>📺 ' + esc(T('coin_summary_ads_title', 'Tus anuncios de hoy')) + '</h4>' +
-            '<div class="cn-bar2"><i style="width:' + pct + '%"></i></div>' +
-            '<p>' + esc(T('coin_summary_ads_progress', '{{progress}} / {{units}} anuncios para la siguiente moneda · hoy llevas {{today}} de {{cap}} monedas.').replace('{{progress}}', a.progress).replace('{{units}}', a.unitsPerCoin).replace('{{today}}', a.todayCoins).replace('{{cap}}', a.dailyCap)) + '</p>' +
-            '<p style="margin-top:6px">' + esc(T('coin_summary_ads_hint', 'Cada anuncio patrocinado que ves con calma ({{s}} s o más) suma un punto. Si pasas de largo, no cuenta.').replace('{{s}}', a.minSeconds)) + '</p></div>' +
+        return '<div id="cn-rewarded"></div><div id="cn-shop"></div>' +
             '<div class="cn-card"><h4>✨ ' + esc(T('coin_summary_how_title', 'Cómo conseguir monedas')) + '</h4>' +
             '<div class="cn-row"><div class="cn-ic gold">🏅</div><div><b>' + esc(T('bdg_title', 'Insignias')) + '</b><span>' + r.badgeCoins.map(function (x, i) { return TIER_NAMES_LIST()[i] + ' +' + x; }).join(' · ') + '</span></div></div>' +
-            '<div class="cn-row cn-ads-row"><div class="cn-ic blue">👀</div><div><b>' + esc(T('coin_summary_watch_ads', 'Ver anuncios')) + '</b><span>' + esc(T('coin_summary_watch_ads_desc', '1 moneda cada {{n}} anuncios vistos (máx. {{max}} al día)').replace('{{n}}', a.unitsPerCoin).replace('{{max}}', a.dailyCap)) + '</span></div></div>' +
             '<div class="cn-row"><div class="cn-ic pink">🎁</div><div><b>' + esc(T('bdg_invite_friends_short', 'Invitar amigos')) + '</b><span>' + esc(T('coin_summary_invite_desc', '+{{n}} cuando suban su primer Tic y hasta +{{m}} por cada hito de días activos').replace('{{n}}', invite.firstTic).replace('{{m}}', last.coins)) + '</span></div></div>' +
             '<div class="cn-row"><div class="cn-ic green">🎨</div><div><b>' + esc(T('coin_summary_personalize', 'Personaliza tu perfil')) + '</b><span>' + esc(T('coin_summary_personalize_desc', 'Desbloquea banners de color o sube tu propia foto de banner desde Configuración')) + '</span></div></div></div>';
     }

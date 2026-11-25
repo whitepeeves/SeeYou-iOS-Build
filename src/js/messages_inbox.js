@@ -33,6 +33,7 @@
         }
         if (m.kind === 'premium_revoked') return tr('msg_revoked', m.title);
         if (m.kind === 'badge_special') return tr('msg_badge_title', 'Nueva insignia especial: {{name}}', { name: tr('bdg_sp_' + (x.special || ''), x.name || '') });
+        if (m.kind === 'coin_gift') return tr('msg_gift_title', m.title, { n: x.coins });
         return m.title;
     }
     function bodyOf(m) {
@@ -40,6 +41,7 @@
         if (m.kind === 'premium_grant') b = x.forever ? tr('msg_body_forever', b) : tr('msg_body_days', b, { days: x.days });
         else if (m.kind === 'premium_revoked') b = tr('msg_body_revoked', b);
         else if (m.kind === 'badge_special') b = tr('msg_badge_body', 'El equipo de SeeYou te ha dado la insignia {{name}}. Ya aparece en tu perfil.', { name: tr('bdg_sp_' + (x.special || ''), x.name || '') });
+        else if (m.kind === 'coin_gift') b = tr('msg_gift_body', b, { n: x.coins });
         else return b;
         return b;
     }
@@ -87,6 +89,7 @@
             rows += kv(tr('msg_concession', 'Concesión'), x.forever ? tr('msg_forever_label', 'Sin fecha de fin') : tr('msg_type_days', 'Días de Premium: {{days}}', { days: x.days }));
             if (!x.forever && x.validUntil) rows += kv(tr('msg_valid_until', 'Válido hasta'), fdate(x.validUntil));
         }
+        if (m.kind === 'coin_gift') rows += kv(tr('msg_gift_coins', 'Monedas'), '+' + x.coins);
         rows += kv(tr('msg_given_by', 'Concedido por'), tr('msg_team', 'Equipo SeeYou'));
         rows += kv(tr('msg_date', 'Fecha'), fdate(x.date || m.createdAt, true));
         if (x.note) rows += kv(tr('msg_reason', 'Motivo'), x.note);
