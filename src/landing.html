@@ -243,8 +243,7 @@
   </style>
     <!-- Verificacion de Google AdSense (solo etiqueta: no carga ni muestra anuncios) -->
     <meta name="google-adsense-account" content="ca-pub-4230708127921610">
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4230708127921610"
-      crossorigin="anonymous"></script>
+    <script>/* AdSense solo en la web. En la app (iOS/Android) no se carga: evita cookies de seguimiento de Google (Apple 5.1.1(iv)). */(function(){try{if(window.Capacitor&&(!window.Capacitor.isNativePlatform||window.Capacitor.isNativePlatform()))return;}catch(e){}var s=document.createElement("script");s.async=true;s.crossOrigin="anonymous";s.src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4230708127921610";document.head.appendChild(s);})();</script>
 </head>
 <body>
   <script src="/js/session_guard.js?v=4"></script>
