@@ -3483,6 +3483,16 @@
                     <p class="cfg-section-title" data-i18n="cfg_support">SOPORTE</p>
                     <div class="cfg-card">
                         <div class="cfg-row-wrap"><button type="button" onclick="if(window.SeeYouOnboarding){SeeYouOnboarding.replay(localStorage.getItem('current_user_id')||localStorage.getItem('current_user'));navigate('inicio');}" class="cfg-row" style="border-bottom:1px solid #F0F1F5;"><span class="cfg-icon"><span class="material-icons-outlined">school</span></span><span class="cfg-label" data-i18n="onboarding_replay">Repetir el tutorial</span><span class="material-icons-outlined cfg-chevron">chevron_right</span></button></div>
+                        <button type="button" class="cfg-row" onclick="try{window.open('https://seeyouonline.net/privacidad','_system')}catch(e){location.href='https://seeyouonline.net/privacidad'}">
+                            <span class="cfg-icon"><span class="material-icons-outlined">privacy_tip</span></span>
+                            <span class="cfg-label" data-i18n="cfg_privacy">Política de privacidad</span>
+                            <span class="material-icons-outlined cfg-chevron">chevron_right</span>
+                        </button>
+                        <button type="button" class="cfg-row" onclick="try{window.open('https://seeyouonline.net/terminos','_system')}catch(e){location.href='https://seeyouonline.net/terminos'}">
+                            <span class="cfg-icon"><span class="material-icons-outlined">description</span></span>
+                            <span class="cfg-label" data-i18n="cfg_terms">Términos de uso</span>
+                            <span class="material-icons-outlined cfg-chevron">chevron_right</span>
+                        </button>
                         <button type="button" class="cfg-row" onclick="openThanksModal()">
                             <span class="cfg-icon"><span class="material-icons-outlined">favorite</span></span>
                             <span class="cfg-label" data-i18n="cfg_thanks">Agradecimientos</span>
