@@ -94,9 +94,13 @@
         var cap = section.querySelector('.tic-caption');
         if (!cap) return;
         cap.classList.add('tv-caption-clamped');
-        // Esperamos a que tenga layout para saber si realmente se desborda.
-        requestAnimationFrame(function () {
-            if (cap.scrollHeight > cap.clientHeight + 4) {
+        // Esperamos a que tenga layout para saber si realmente se desborda. Se repite varias veces porque, si la
+        // tarjeta aun no es visible o las fuentes no han cargado, la primera medida sale mal y el texto quedaba cortado sin "Ver más".
+        var added = false;
+        function check() {
+            if (added || !cap.isConnected) return;
+            if (cap.scrollHeight > cap.clientHeight + 1) {
+                added = true;
                 var more = document.createElement('button');
                 more.type = 'button';
                 more.className = 'tv-seemore';
@@ -108,7 +112,10 @@
                 });
                 cap.insertAdjacentElement('afterend', more);
             }
-        });
+        }
+        requestAnimationFrame(check);
+        [250, 800, 2000].forEach(function (ms) { setTimeout(check, ms); });
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(check);
     }
 
     // ---- Musica del Tic: el avance (30 s) que el autor eligio, suena mientras su Tic esta en pantalla ----

@@ -261,7 +261,7 @@
         var hasTodayTic = isToday(p.date) || todayTicsForUser(p.userId).length > 0;
 
         return '' +
-            '<article class="tic-card' + (feed ? ' tic-card--feed' : '') + '" data-pub-id="' + id + '" data-user-id="' + esc(p.userId) + '">' +
+            '<article class="tic-card' + (feed ? ' tic-card--feed' : '') + '" data-pub-id="' + id + '" data-user-id="' + esc(p.userId) + '"' + (feed && p.musicPreviewUrl && !p.videoUrl ? ' data-music-url="' + esc(p.musicPreviewUrl) + '"' : '') + '>' +
             '<header class="tic-head">' +
             '<a class="tic-avatar' + (hasTodayTic ? ' tic-avatar--today' : '') + '" href="' + profileHref(p.userId) + '" data-uid="' + esc(p.userId) + '"' + (hasTodayTic ? ' data-act="today-tics"' : '') + ' aria-label="' + esc(CONFIG.translate('tic_aria_view_profile', 'Ver perfil de {{name}}').replace('{{name}}', display)) + '">' + avatarInner(display, avatar) + '</a>' +
             '<div class="tic-who">' +
@@ -2713,4 +2713,46 @@
     };
     // Hashtags visibles aunque la hoja de estilos aún no se haya creado
     try { if (document.head) ensureTagStyle(); else document.addEventListener('DOMContentLoaded', ensureTagStyle); } catch (e) { }
+
+    /* ---- Musica en el feed de Inicio: suena el avance del Tic que ocupa la pantalla (sin tener que abrirlo) ---- */
+    (function homeMusic() {
+        if (!('IntersectionObserver' in window) || !window.MutationObserver) return;
+        var audio = null, owner = null, muted = false, seen = new WeakSet();
+        function stop() { if (audio) { try { audio.pause(); } catch (e) { } audio = null; } if (owner) { owner.classList.remove('tic-music-on'); owner = null; } }
+        function blocked() { return document.hidden || document.body.classList.contains('tv-open'); }
+        function play(card) {
+            if (muted || blocked()) return;
+            var url = card.getAttribute('data-music-url'); if (!url) return;
+            if (owner === card && audio) { if (audio.paused) audio.play().catch(function () { }); return; }
+            stop();
+            owner = card; card.classList.add('tic-music-on');
+            var a = new Audio(url); a.loop = true; a.volume = 0.8; a.preload = 'auto'; audio = a;
+            var pr = a.play(); if (pr && pr.catch) pr.catch(function () { });
+        }
+        var vis = new IntersectionObserver(function (entries) {
+            entries.forEach(function (en) {
+                if (en.isIntersecting && en.intersectionRatio >= 0.6) play(en.target);
+                else if (owner === en.target) stop();
+            });
+        }, { threshold: [0, 0.6, 1] });
+        function watch(card) { if (seen.has(card) || card.closest('.tv-slide')) return; seen.add(card); vis.observe(card); }
+        function scan(root) {
+            if (!root || root.nodeType !== 1) return;
+            if (root.matches && root.matches('.tic-card[data-music-url]')) watch(root);
+            if (root.querySelectorAll) root.querySelectorAll('.tic-card[data-music-url]').forEach(watch);
+        }
+        new MutationObserver(function (muts) {
+            muts.forEach(function (m) { m.addedNodes.forEach(scan); m.removedNodes.forEach(function (n) { if (owner && n.nodeType === 1 && (n === owner || n.contains(owner))) stop(); }); });
+        }).observe(document.body, { childList: true, subtree: true });
+        scan(document.body);
+        document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); });
+        // Al abrir el visor a pantalla completa, el visor lleva su propia musica
+        new MutationObserver(function () { if (document.body.classList.contains('tv-open')) stop(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+        // Tocar el nombre de la cancion silencia / reactiva
+        document.addEventListener('click', function (e) {
+            var chip = e.target.closest && e.target.closest('.tic-card--feed .tic-chip-inline'); if (!chip) return;
+            var card = chip.closest('.tic-card[data-music-url]'); if (!card || card.closest('.tv-slide')) return;
+            if (audio && owner === card && !audio.paused) { muted = true; stop(); } else { muted = false; play(card); }
+        });
+    })();
 })();

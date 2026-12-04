@@ -106,7 +106,7 @@ body[data-theme="dark"] .tic-save.is-saved, body[data-theme="blue"] .tic-save.is
 .tic-likes-line { padding: 2px 18px 0; font-size: 13.5px; color: var(--tc-text); min-height: 0; }
 .tic-likes-line:empty { display: none; }
 .tic-likes-line b { font-weight: 700; }
-.tic-caption { margin: 6px 18px 0; font-size: 14.5px; line-height: 1.45; color: var(--tc-text); word-break: break-word; }
+.tic-caption { margin: 6px 18px 0; font-size: 14.5px; line-height: 1.45; color: var(--tc-text); word-break: break-word; white-space: pre-line; }
 .tic-caption .tic-name { font-size: 14.5px; }
 .tic-tagged { margin: 6px 18px 0; font-size: 13px; color: var(--tc-muted); }
 .tic-tagged a { color: var(--app-accent, #2F6FDD); text-decoration: none; font-weight: 600; }

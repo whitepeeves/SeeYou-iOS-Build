@@ -5,6 +5,7 @@
  *   SeeYouCoins.coinSvg(size)                  -> la moneda dorada con el logo de SeeYou
  * Avisa con "+N monedas" cuando el saldo sube.
  */
+window.SeeYouIcons = window.SeeYouIcons || (function () { var P = {"sparkle": "<path d=\"M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z\"/><path d=\"M19 15l.7 2.3L22 18l-2.3.7L19 21l-.7-2.3L16 18l2.3-.7z\"/>", "trophy": "<path d=\"M8 21h8M12 17v4\"/><path d=\"M7 4h10v5a5 5 0 0 1-10 0z\"/><path d=\"M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4\"/>", "gift": "<rect x=\"3\" y=\"8\" width=\"18\" height=\"4\" rx=\"1\"/><path d=\"M12 8v13M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8\"/><path d=\"M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5\"/>", "palette": "<path d=\"M12 3a9 9 0 1 0 0 18c1.2 0 2-.8 2-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8z\"/><circle cx=\"7.5\" cy=\"11\" r=\"1\"/><circle cx=\"10.5\" cy=\"7\" r=\"1\"/><circle cx=\"15\" cy=\"7.5\" r=\"1\"/>", "calendar": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"3\"/><path d=\"M8 3v4M16 3v4M3 10h18\"/>", "heart": "<path d=\"M12 20s-7-4.4-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.6-9 9-9 9z\"/>", "rocket": "<path d=\"M5 15c-1.5 1.3-2 5-2 5s3.7-.5 5-2\"/><path d=\"M14 4c3-1 6-1 7-1 0 1 0 4-1 7l-6 6-6-6z\"/><path d=\"M9 12l-3-.5L8 8l3-.5M12 15l.5 3 3.5-2 .5-3\"/><circle cx=\"15.5\" cy=\"8.5\" r=\"1.3\"/>", "flame": "<path d=\"M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z\"/>", "shield": "<path d=\"M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z\"/><path d=\"M9 12l2 2 4-4\"/>", "chat": "<path d=\"M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.3A8 8 0 1 1 21 12z\"/>"}; var o = {}; Object.keys(P).forEach(function (k) { o[k] = function (sz) { sz = sz || 20; return '<svg viewBox="0 0 24 24" width="' + sz + '" height="' + sz + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block">' + P[k] + '</svg>'; }; }); return o; })();
 (function () {
     'use strict';
     if (window.SeeYouCoins) return;
@@ -114,6 +115,7 @@
             'body[data-theme="dark"] .cn-balance,body[data-theme="blue"] .cn-balance{background:linear-gradient(180deg,#FFE07A,#F5B82E);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}' +
             '.cn-label{font-size:12.5px;color:var(--cn-muted);font-weight:700;margin-top:4px;text-transform:uppercase;letter-spacing:.05em}' +
             '@keyframes cnGlow{0%,100%{opacity:.6;transform:scale(1)}50%{opacity:1;transform:scale(1.08)}}' +
+            '.cn-pages{display:flex;align-items:flex-start;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;transition:height .28s ease;margin:0 -2px}.cn-pages::-webkit-scrollbar{display:none;width:0;height:0}.cn-page{flex:0 0 100%;min-width:0;box-sizing:border-box;padding:0 2px;scroll-snap-align:start;scroll-snap-stop:always}' +
             '.cn-tabs{display:flex;gap:6px;background:var(--cn-soft);border-radius:999px;padding:4px;margin:10px 0 14px}' +
             '.cn-tab{flex:1;appearance:none;border:0;background:transparent;color:var(--cn-muted);font:700 13.5px system-ui,sans-serif;padding:9px 6px;border-radius:999px;cursor:pointer}' +
             '.cn-tab[aria-selected="true"]{background:var(--cn-surface);color:var(--cn-text);box-shadow:0 2px 8px rgba(20,30,50,.12);font-weight:800}' +
@@ -125,6 +127,7 @@
             '.cn-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--cn-border)}.cn-row:first-of-type{border-top:0}' +
             '.cn-row b{display:block;font-size:14px}.cn-row span{font-size:12.5px;color:var(--cn-muted)}' +
             '.cn-amt{margin-left:auto;font-weight:900;color:#B7791F;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}.cn-amt .cn-coin{width:16px;height:16px}' +
+            '.cn-ic svg,.cn-perk em svg{display:block}.cn-ic{color:#3B4252}.cn-ic.gold{color:#9C6200}.cn-ic.pink{color:#BE185D}.cn-ic.green{color:#15803D}.cn-ic.blue{color:#1D4ED8}.cn-perk em{color:#9C6200;display:inline-flex;align-items:center;justify-content:center}' +
             '.cn-ic{width:38px;height:38px;border-radius:13px;background:var(--cn-soft);display:grid;place-items:center;flex:none;font-size:19px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.04)}' +
             '.cn-ic.gold{background:linear-gradient(135deg,#FFF3D6,#FDE68A)}.cn-ic.blue{background:linear-gradient(135deg,#DBEAFE,#BFDBFE)}.cn-ic.pink{background:linear-gradient(135deg,#FCE7F3,#FBCFE8)}.cn-ic.green{background:linear-gradient(135deg,#DCFCE7,#BBF7D0)}' +
             '.cn-qr{display:flex;justify-content:center;margin:6px 0 12px}.cn-qr svg{width:210px;height:210px;border-radius:14px;border:1px solid var(--cn-border);box-shadow:0 10px 24px -14px rgba(20,30,50,.5)}' +
@@ -265,7 +268,7 @@
             if (auto && prev !== null && (!lastAt || Date.now() - lastAt > 15 * 60 * 1000)) prev = null;
             rememberBalance(uid, data.balance);
             pills.forEach(function (b) { if (b.isConnected) { paintPill(b, data.balance); if (prev !== null && data.balance > prev) { b.classList.remove('is-gain'); void b.offsetWidth; b.classList.add('is-gain'); } } });
-            if (prev !== null && data.balance > prev) toast(data.balance - prev);
+            if (prev !== null && data.balance > prev && auto !== 'silent') toast(data.balance - prev);
         });
     }
 
@@ -364,10 +367,10 @@
         var invite = r.invite;
         var last = invite.milestones[invite.milestones.length - 1];
         return '<div id="cn-rewarded"></div><div id="cn-shop"></div>' +
-            '<div class="cn-card"><h4>✨ ' + esc(T('coin_summary_how_title', 'Cómo conseguir monedas')) + '</h4>' +
-            '<div class="cn-row"><div class="cn-ic gold">🏅</div><div><b>' + esc(T('bdg_title', 'Insignias')) + '</b><span>' + r.badgeCoins.map(function (x, i) { return TIER_NAMES_LIST()[i] + ' +' + x; }).join(' · ') + '</span></div></div>' +
-            '<div class="cn-row"><div class="cn-ic pink">🎁</div><div><b>' + esc(T('bdg_invite_friends_short', 'Invitar amigos')) + '</b><span>' + esc(T('coin_summary_invite_desc', '+{{n}} cuando suban su primer Tic y hasta +{{m}} por cada hito de días activos').replace('{{n}}', invite.firstTic).replace('{{m}}', last.coins)) + '</span></div></div>' +
-            '<div class="cn-row"><div class="cn-ic green">🎨</div><div><b>' + esc(T('coin_summary_personalize', 'Personaliza tu perfil')) + '</b><span>' + esc(T('coin_summary_personalize_desc', 'Desbloquea banners de color o sube tu propia foto de banner desde Configuración')) + '</span></div></div></div>';
+            '<div class="cn-card"><h4>' + esc(T('coin_summary_how_title', 'Cómo conseguir monedas')) + '</h4>' +
+            '<div class="cn-row"><div class="cn-ic gold">' + SeeYouIcons.trophy(20) + '</div><div><b>' + esc(T('bdg_title', 'Insignias')) + '</b><span>' + r.badgeCoins.map(function (x, i) { return TIER_NAMES_LIST()[i] + ' +' + x; }).join(' · ') + '</span></div></div>' +
+            '<div class="cn-row"><div class="cn-ic pink">' + SeeYouIcons.gift(20) + '</div><div><b>' + esc(T('bdg_invite_friends_short', 'Invitar amigos')) + '</b><span>' + esc(T('coin_summary_invite_desc', '+{{n}} cuando suban su primer Tic y hasta +{{m}} por cada hito de días activos').replace('{{n}}', invite.firstTic).replace('{{m}}', last.coins)) + '</span></div></div>' +
+            '<div class="cn-row"><div class="cn-ic green">' + SeeYouIcons.palette(20) + '</div><div><b>' + esc(T('coin_summary_personalize', 'Personaliza tu perfil')) + '</b><span>' + esc(T('coin_summary_personalize_desc', 'Desbloquea banners de color o sube tu propia foto de banner desde Configuración')) + '</span></div></div></div>';
     }
     function renderHistory(c) {
         if (!c.history.length) return '<div class="cn-empty">' + esc(T('coin_history_empty', 'Todavía no tienes movimientos. ¡Sube un Tic o consigue tu primera insignia!')) + '</div>';
@@ -381,9 +384,9 @@
         if (hasTr('coin_perk_first')) {
             var perk = function (ic, txt) { return '<div class="cn-perk"><em>' + ic + '</em><div>' + richTxt(txt) + '</div></div>'; };
             return '<p style="margin-bottom:6px">' + esc(T('coin_invite_intro', '')) + '</p>' +
-                perk('🎁', T('coin_perk_first', '').replace('{{n}}', r.firstTic)) +
-                perk('📅', T('coin_perk_days', '').replace('{{m}}', r.milestones.reduce(function (a, m) { return a + m.coins; }, 0))) +
-                perk('💙', T('coin_perk_friend', '').replace('{{bonus}}', r.invitedBonus));
+                perk(SeeYouIcons.gift(18), T('coin_perk_first', '').replace('{{n}}', r.firstTic)) +
+                perk(SeeYouIcons.calendar(18), T('coin_perk_days', '').replace('{{m}}', r.milestones.reduce(function (a, m) { return a + m.coins; }, 0))) +
+                perk(SeeYouIcons.heart(18), T('coin_perk_friend', '').replace('{{bonus}}', r.invitedBonus));
         }
         // Otros idiomas: el texto de siempre en su idioma, pero con la negrita bien aplicada
         return '<p>' + richTxt(T('coin_invite_desc', '').replace('{{n}}', r.firstTic).replace('{{days}}', r.milestones.map(function (m) { return m.days; }).join(', ')).replace('{{bonus}}', r.invitedBonus)) + '</p>';
@@ -503,18 +506,46 @@
                 '<div id="cn-help" class="cn-helpbox" hidden><h4>' + esc(T('coin_help_title', '¿Para qué sirven las monedas?')) + '</h4><ul><li>' + esc(T('coin_help_boost', 'Destacar un Tic 24 horas para que le llegue a más gente.')) + '</li><li>' + esc(T('coin_help_streak', 'Recuperar tu racha si se te pasa un día.')) + '</li><li>' + esc(T('coin_help_banner', 'Desbloquear banners de color o subir tu foto de banner en el perfil.')) + '</li></ul><p>' + esc(T('coin_help_earn', 'Las consigues con insignias, viendo anuncios, invitando amigos y con el regalo diario.')) + '</p></div>' +
                 '<div id="cn-daily-gift"></div>' +
                 '<div class="cn-tabs" role="tablist"><button class="cn-tab" role="tab" data-tab="sum">' + esc(T('coin_tab_summary', 'Resumen')) + '</button><button class="cn-tab" role="tab" data-tab="streaks">' + esc(T('coin_tab_streaks', 'Rachas')) + '</button><button class="cn-tab" role="tab" data-tab="invite">' + esc(T('coin_tab_invite', 'Invitar')) + '</button><button class="cn-tab" role="tab" data-tab="hist">' + esc(T('coin_tab_history', 'Historial')) + '</button></div>' +
-                '<div id="cn-panel"></div><button type="button" class="cn-btn ghost" data-act="close">' + esc(T('tic_close', 'Cerrar')) + '</button>';
+                '<div id="cn-panel" class="cn-pages"></div><button type="button" class="cn-btn ghost" data-act="close">' + esc(T('tic_close', 'Cerrar')) + '</button>';
             (function () { var b0 = sheet.querySelector('.cn-balance'); if (b0) b0.setAttribute('data-v', String(c.balance)); })();
             mountDailyGift(sheet.querySelector('#cn-daily-gift'), userId);
             var panel = sheet.querySelector('#cn-panel');
-            function show(name) {
-                sheet.querySelectorAll('.cn-tab').forEach(function (t) { t.setAttribute('aria-selected', t.dataset.tab === name ? 'true' : 'false'); });
-                panel.innerHTML = name === 'invite' ? renderInvite(inv) : (name === 'hist' ? renderHistory(c) : (name === 'streaks' ? '<div id="cn-streaks"></div>' : renderSummary(c)));
-                if (name === 'streaks' && window.SeeYouShop) { try { SeeYouShop.mountStreaks(panel.querySelector('#cn-streaks'), userId, function (bal) { rememberBalance(userId, bal); pills.forEach(function (b) { if (b.isConnected) paintPill(b, bal); }); var be = sheet.querySelector('.cn-balance'); if (be) setNum(be, bal); }); } catch (e) { } }
-                if (name !== 'invite' && name !== 'hist' && name !== 'streaks' && window.SeeYouShop) { try { SeeYouShop.mountShop(panel.querySelector('#cn-shop')); } catch (e) { } }
-                if (name !== 'invite' && name !== 'hist' && name !== 'streaks' && window.SeeYouAdMob) { try { SeeYouAdMob.mountRewarded(panel.querySelector('#cn-rewarded'), userId); } catch (e) { } }
+            var NAMES = ['sum', 'streaks', 'invite', 'hist'];
+            var pages = {}, cur = '', ro = null, tScroll = 0;
+            NAMES.forEach(function (n) { var d = document.createElement('div'); d.className = 'cn-page'; d.dataset.page = n; panel.appendChild(d); pages[n] = d; });
+            function mounted(name) {
+                var pg = pages[name];
+                if (pg.dataset.ready) return;
+                pg.dataset.ready = '1';
+                pg.innerHTML = name === 'invite' ? renderInvite(inv) : (name === 'hist' ? renderHistory(c) : (name === 'streaks' ? '<div id="cn-streaks"></div>' : renderSummary(c)));
+                if (name === 'streaks' && window.SeeYouShop) { try { SeeYouShop.mountStreaks(pg.querySelector('#cn-streaks'), userId, function (bal) { rememberBalance(userId, bal); pills.forEach(function (b) { if (b.isConnected) paintPill(b, bal); }); }); } catch (e) { } }
+                if (name === 'sum' && window.SeeYouShop) { try { SeeYouShop.mountShop(pg.querySelector('#cn-shop')); } catch (e) { } }
+                if (name === 'sum' && window.SeeYouAdMob) { try { SeeYouAdMob.mountRewarded(pg.querySelector('#cn-rewarded'), userId); } catch (e) { } }
             }
-            show(tab === 'invite' ? 'invite' : (tab === 'hist' ? 'hist' : (tab === 'streaks' ? 'streaks' : 'sum')));
+            function fit() { if (!cur) return; panel.style.height = pages[cur].offsetHeight + 'px'; }
+            function mark(name) {
+                cur = name;
+                sheet.querySelectorAll('.cn-tab').forEach(function (t) { t.setAttribute('aria-selected', t.dataset.tab === name ? 'true' : 'false'); });
+                mounted(name);
+                if (ro) ro.disconnect();
+                if (window.ResizeObserver) { ro = new ResizeObserver(fit); ro.observe(pages[name]); }
+                fit();
+            }
+            function show(name, instant) {
+                mark(name);
+                var left = NAMES.indexOf(name) * panel.clientWidth;
+                try { panel.scrollTo({ left: left, behavior: instant ? 'auto' : 'smooth' }); } catch (e) { panel.scrollLeft = left; }
+            }
+            panel.addEventListener('scroll', function () {
+                clearTimeout(tScroll);
+                tScroll = setTimeout(function () {
+                    var i = Math.round(panel.scrollLeft / Math.max(1, panel.clientWidth));
+                    var n = NAMES[Math.max(0, Math.min(NAMES.length - 1, i))];
+                    if (n && n !== cur) mark(n);
+                }, 60);
+            }, { passive: true });
+            mark(tab === 'invite' ? 'invite' : (tab === 'hist' ? 'hist' : (tab === 'streaks' ? 'streaks' : 'sum')));
+            requestAnimationFrame(function () { show(cur, true); });
             sheet.addEventListener('click', function (e) {
                 var t = e.target.closest('.cn-tab');
                 if (t) { show(t.dataset.tab); return; }

@@ -928,10 +928,24 @@
             -webkit-overflow-scrolling: touch;
         }
         @media (min-width: 901px) { #messages-container { padding: 16px 22px 12px; } }
-        .msg-streak-line { align-self: center; max-width: 86%; margin: 10px 18px 8px; text-align: center; font-size: 12px; font-weight: 600; line-height: 1.35; color: #C2410C; }
-        .msg-streak-line.ok { color: #15803D; }
-        body[data-theme="dark"] .msg-streak-line, body[data-theme="blue"] .msg-streak-line { color: #FDBA74; }
-        body[data-theme="dark"] .msg-streak-line.ok, body[data-theme="blue"] .msg-streak-line.ok { color: #86EFAC; }
+        .msg-streak-line { align-self: center; max-width: 86%; margin: 6px 18px 4px; display: flex; align-items: center; gap: 6px; padding: 4px 10px 4px 6px; border-radius: 12px; background: rgba(255,255,255,.7); border: 1px solid #E8ECF2; color: #5B6577; font-size: 11.5px; font-weight: 500; line-height: 1.3; }
+        .msg-streak-line .sl-ico { width: 20px; height: 20px; border-radius: 7px; flex: none; display: flex; align-items: center; justify-content: center; background: #EEF1F6; color: #7A8496; }
+        .msg-streak-line .sl-ico svg { width: 12px; height: 12px; display: block; }
+        .msg-streak-line.ok .sl-ico { background: #FFF1D6; color: #B45309; }
+        .msg-streak-line.restored .sl-ico { background: #DBEAFE; color: #1B3A5C; }
+        body[data-theme="dark"] .msg-streak-line, body[data-theme="blue"] .msg-streak-line { background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.12); color: #C5CCD9; }
+        body[data-theme="dark"] .msg-streak-line .sl-ico, body[data-theme="blue"] .msg-streak-line .sl-ico { background: rgba(255,255,255,.1); color: #E5E7EB; }
+        .cv-typing { display: none; align-items: center; gap: 7px; padding: 4px 14px 6px; flex: none; }
+        .cv-typing.on { display: flex; }
+        .cv-typing .ty-av { width: 24px; height: 24px; border-radius: 50%; background: #1B3A5C; color: #fff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; overflow: hidden; flex: none; }
+        .cv-typing .ty-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .cv-typing .ty-dots { display: inline-flex; gap: 4px; padding: 9px 12px; border-radius: 16px 16px 16px 5px; background: #fff; border: 1px solid #E3E7EF; }
+        .cv-typing .ty-dots i { width: 6px; height: 6px; border-radius: 50%; background: #9AA4B5; animation: cv-ty-bounce 1.1s ease-in-out infinite; }
+        .cv-typing .ty-dots i:nth-child(2) { animation-delay: .15s; }
+        .cv-typing .ty-dots i:nth-child(3) { animation-delay: .3s; }
+        @keyframes cv-ty-bounce { 0%, 60%, 100% { transform: translateY(0); opacity: .6; } 30% { transform: translateY(-5px); opacity: 1; } }
+        body[data-theme="dark"] .cv-typing .ty-dots, body[data-theme="blue"] .cv-typing .ty-dots { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.12); }
+        @media (prefers-reduced-motion: reduce) { .cv-typing .ty-dots i { animation: none; } }
         .msg-day { align-self: center; margin: 16px 0 6px; padding: 4px 12px; border-radius: 12px; background: rgba(100, 116, 139, 0.13); color: var(--c-muted); font-size: 12px; font-weight: 600; letter-spacing: 0.01em; }
         .msg-day:first-child { margin-top: 4px; }
         .msg-row { display: flex; flex-direction: column; max-width: 80%; margin-top: 2px; }
@@ -1193,14 +1207,14 @@
     <script src="js/back_button.js?v=3"></script>
     <script src="js/notifications_system.js?v=12"></script>
     <script src="js/support_ui.js?v=3" defer></script>
-    <script src="js/notif_inbox.js?v=3" defer></script>
+    <script src="js/notif_inbox.js?v=4" defer></script>
     <script src="js/messages_inbox.js?v=4" defer></script>
     <script src="js/badges_ui.js?v=10"></script>
     <script src="js/qr_mini.js?v=1"></script>
     <script src="js/nomoney.js?v=2"></script>
-    <script src="js/coins_ui.js?v=38"></script>
+    <script src="js/coins_ui.js?v=39"></script>
     <script defer src="js/swipe_nav.js?v=4"></script>
-    <script src="js/coin_shop_ui.js?v=79"></script>
+    <script src="js/coin_shop_ui.js?v=80"></script>
     <script src="js/realtime.js?v=1"></script>
     <script src="js/admob_ui.js?v=6"></script>
     <script src="js/mentions_ui.js?v=2"></script>
@@ -1429,6 +1443,8 @@
                 <div id="messages-container" role="log" aria-live="polite">
                     <!-- Mensajes aquí -->
                 </div>
+
+                <div id="chat-typing" class="cv-typing" aria-live="polite"><span class="ty-av" id="chat-typing-av"></span><span class="ty-dots" aria-label="escribiendo"><i></i><i></i><i></i></span></div>
 
                 <div id="chat-stk-tray" class="cv-stk-tray" hidden></div>
 
@@ -1864,8 +1880,12 @@
             }
             function buildStreakLine(ev) {
                 const el = document.createElement('div');
-                el.className = `msg-streak-line${ev.type === 'lost' ? '' : ' ok'}`;
-                el.textContent = streakLineText(ev);
+                el.className = `msg-streak-line${ev.type === 'lost' ? '' : (ev.type === 'restored' ? ' ok restored' : ' ok')}`;
+                const ico = document.createElement('span'); ico.className = 'sl-ico';
+                ico.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/></svg>';
+                const tx = document.createElement('span');
+                tx.textContent = streakLineText(ev).replace(/^🔥\s*/, '');
+                el.appendChild(ico); el.appendChild(tx);
                 return el;
             }
             (function () {
@@ -1887,13 +1907,23 @@
                 try { d = new Date(t).toLocaleDateString((typeof CONFIG !== 'undefined' && CONFIG.currentLanguage) || undefined, { day: '2-digit', month: '2-digit', year: 'numeric' }); } catch (e) { d = new Date(t).toLocaleDateString(); }
                 return CT('ch_seen_date', 'Desconectado desde el {{d}}').replace('{{d}}', d);
             }
+            function paintTyping() {
+                const t = document.getElementById('chat-typing'); if (!t) return;
+                const on = !!(peerTyping && presenceFor && !currentChatIsGroup);
+                if (on) {
+                    const av = document.getElementById('chat-typing-av'); const h = document.getElementById('chat-header-avatar');
+                    if (av && h && av.dataset.k !== h.innerHTML) { av.dataset.k = h.innerHTML; av.innerHTML = h.innerHTML; }
+                }
+                t.classList.toggle('on', on);
+                if (on) { const c = document.getElementById('messages-container'); if (c && c.scrollHeight - c.scrollTop - c.clientHeight < 140) c.scrollTop = c.scrollHeight; }
+            }
             function paintPresence() {
+                paintTyping();
                 const el = presenceEl(); const pt = document.getElementById('chat-peer-text');
                 if (!el) return;
                 let text = '', cls = 'cv-presence';
                 if (!presenceFor || currentChatIsGroup) { el.hidden = true; if (pt) pt.classList.remove('has-presence'); return; }
-                if (peerTyping) { text = CT('ch_typing', 'escribiendo'); cls += ' typing'; }
-                else if (presenceState && presenceState.online) { text = CT('ch_online', 'En línea'); cls += ' online'; }
+                if (presenceState && presenceState.online) { text = CT('ch_online', 'En línea'); cls += ' online'; }
                 else if (presenceState && presenceState.lastSeen) { text = lastSeenText(presenceState.lastSeen); }
                 if (!text) { el.hidden = true; if (pt) pt.classList.remove('has-presence'); return; }
                 el.className = cls; el.textContent = text; el.hidden = false;
@@ -1921,7 +1951,7 @@
             }
             function stopPresence() {
                 presenceFor = ''; presenceState = null; peerTyping = false;
-                clearInterval(presenceTick); clearTimeout(typingTimer);
+                clearInterval(presenceTick); clearTimeout(typingTimer); paintTyping();
                 const el = presenceEl(); if (el) el.hidden = true;
                 const pt = document.getElementById('chat-peer-text'); if (pt) pt.classList.remove('has-presence');
             }
@@ -3362,9 +3392,11 @@
 
             // Responder desde el modal de previsualización
             window.replyWithCameraFromPreview = function() {
+                // Guardar la foto ANTES de cerrar: closeImagePreviewModal() la pone a null y la camara nunca se abria.
+                const replyTo = previewCurrentReplyToPhoto;
                 closeImagePreviewModal();
-                if (previewCurrentReplyToPhoto) {
-                    openLiveCamera(previewCurrentReplyToPhoto);
+                if (replyTo) {
+                    openLiveCamera(replyTo);
                 }
             };
 
@@ -4070,11 +4102,14 @@
                 const clientSentAt = new Date().toISOString();   // el plazo de 32 min para editar cuenta desde que pulsas enviar
                 const input = $('chat-message-input');
                 const btn = $('chat-send-btn');
+                const inputWasFocused = document.activeElement === input;
                 sendingNow = true;
                 const replySnap = replyingTo;
                 clearReply();
                 input.value = '';
                 updateSendState();
+                // Mantener el teclado abierto: tras enviar, el cursor sigue en el campo para escribir otro mensaje.
+                if (inputWasFocused) { try { input.focus({ preventScroll: true }); } catch (e) { input.focus(); } }
                 if (btn) {
                     btn.classList.remove('is-sending');
                     void btn.offsetWidth;
@@ -4401,17 +4436,15 @@
             (function setupSwipeToReply() {
                 const container = $('messages-container');
                 if (!container) return;
-                const REPLY_AT = 56, MAX_REPLY = 84, MAX_TIME = 12;
+                const REPLY_AT = 56, MAX_REPLY = 84, MAX_TIME = 20;
                 const REPLY_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>';
                 let st = null;
                 function cleanup(s, animate) {
                     if (!s) return;
-                    const wrap = s.wrap;
-                    if (animate) { wrap.style.transition = 'transform .2s ease-out'; }
-                    wrap.style.transform = '';
+                    const items = s.group && s.group.length ? s.group : [{ row: s.row, wrap: s.wrap, timeEl: s.timeEl }];
+                    items.forEach((it) => { if (animate) it.wrap.style.transition = 'transform .2s ease-out'; it.wrap.style.transform = ''; });
                     setTimeout(() => {
-                        wrap.style.transition = '';
-                        if (s.timeEl) s.timeEl.remove();
+                        items.forEach((it) => { it.wrap.style.transition = ''; if (it.timeEl) it.timeEl.remove(); it.row.classList.remove('is-swiping'); });
                         if (s.iconEl) s.iconEl.remove();
                         s.row.classList.remove('is-swiping');
                     }, animate ? 220 : 0);
@@ -4435,13 +4468,22 @@
                             st.mine = st.row.classList.contains('mine');
                             st.replyDir = st.mine ? -1 : 1;
                             st.row.classList.add('is-swiping');
-                            const ms = Number(st.row.dataset.t || 0);
-                            const cr = container.getBoundingClientRect(), rr = st.row.getBoundingClientRect();
-                            st.timeEl = document.createElement('span');
-                            st.timeEl.className = 'msg-swipe-time';
-                            st.timeEl.textContent = ms ? fmtClock(ms) : '';
-                            if (st.mine) st.timeEl.style.right = (rr.right - cr.left - 46) + 'px';
-                            else st.timeEl.style.left = (cr.right - rr.left - 46) + 'px';
+                            // Grupo = mensajes seguidos del mismo lado (la otra persona no ha dicho nada entre medias)
+                            const grp = [];
+                            const sameSide = (r) => r && r.classList && r.classList.contains('msg-row') && r.classList.contains('mine') === st.mine;
+                            let f = st.row; while (sameSide(f.previousElementSibling)) f = f.previousElementSibling;
+                            for (let r = f; sameSide(r); r = r.nextElementSibling) {
+                                const w = r.querySelector('.msg-wrap'); if (!w) continue;
+                                const rr0 = r.getBoundingClientRect(), wr0 = w.getBoundingClientRect();
+                                const te = document.createElement('span');
+                                te.className = 'msg-swipe-time';
+                                const ms = Number(r.dataset.t || 0);
+                                te.textContent = ms ? fmtClock(ms) : '';
+                                r.classList.add('is-swiping'); r.appendChild(te);
+                                grp.push({ row: r, wrap: w, timeEl: te, rr: rr0, wr: wr0 });
+                            }
+                            st.group = grp;
+                            const me0 = grp.find((g) => g.row === st.row); st.timeEl = me0 ? me0.timeEl : null;
                             st.iconEl = document.createElement('span');
                             st.iconEl.className = 'msg-swipe-reply';
                             st.iconEl.innerHTML = REPLY_ICON;
@@ -4459,12 +4501,20 @@
                         const pr = Math.min(1, d / REPLY_AT);
                         st.iconEl.style.opacity = String(pr);
                         st.iconEl.style.transform = `scale(${0.6 + 0.4 * pr})`;
-                        st.timeEl.style.opacity = '0';
+                        st.group.forEach((g) => { g.timeEl.style.opacity = '0'; if (g.row !== st.row) g.wrap.style.transform = ''; });
                     } else if (dir !== 0) {
-                        const d = Math.min(MAX_TIME, Math.abs(dx) * 0.25);
+                        const cr1 = container.getBoundingClientRect();
+                        const room = Math.max(0, st.mine ? st.group.reduce((m, g) => Math.min(m, cr1.right - g.wr.right), 99) : st.group.reduce((m, g) => Math.min(m, g.wr.left - cr1.left), 99) - 3);
+                        const d = Math.min(MAX_TIME, room, Math.abs(dx) * 0.25);
+                        const sh = dir * d, op = String(Math.min(1, Math.abs(dx) / 40));
                         st.d = 0;
-                        st.wrap.style.transform = `translateX(${dir * d}px)`;
-                        st.timeEl.style.opacity = String(Math.min(1, Math.abs(dx) / 40));
+                        st.group.forEach((g) => {
+                            g.wrap.style.transform = `translateX(${sh}px)`;
+                            g.timeEl.style.opacity = op;
+                            // La hora sale en el hueco que deja el mensaje, pegada a su borde
+                            if (st.mine) { g.timeEl.style.left = ''; g.timeEl.style.right = (g.rr.right - (g.wr.left + sh) + 8) + 'px'; }
+                            else { g.timeEl.style.right = ''; g.timeEl.style.left = ((g.wr.right + sh) - g.rr.left + 8) + 'px'; }
+                        });
                         st.iconEl.style.opacity = '0';
                     }
                 });
@@ -4511,6 +4561,13 @@
             {
                 const messageInput = $('chat-message-input');
                 if (messageInput) messageInput.addEventListener('input', updateSendState);
+                // Pulsar "enviar" no debe quitarle el foco al campo (si se lo quita, se cierra el teclado).
+                const sendBtnKeep = $('chat-send-btn');
+                if (sendBtnKeep) {
+                    ['mousedown', 'pointerdown'].forEach((ev) => sendBtnKeep.addEventListener(ev, (e) => {
+                        if (messageInput && document.activeElement === messageInput) e.preventDefault();
+                    }));
+                }
             }
 
             window.copyProfileId = () => {

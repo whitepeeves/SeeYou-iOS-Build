@@ -126,7 +126,12 @@
         });
         body.innerHTML = html;
     }
+    function updateBell() {
+        var b = document.getElementById('home-bell-badge'); if (!b) return;
+        var c = unreadCount(); b.textContent = c > 99 ? '99+' : String(c); b.hidden = !c;
+    }
     function updateRow() {
+        updateBell();
         if (!row) return;
         var c = unreadCount(), b = row.querySelector('.ni-badge');
         var rb = row.querySelector('.ni-mid b'); if (rb) rb.textContent = tr('ni_title', 'Notificaciones');
@@ -209,15 +214,20 @@
     function build() {
         css();
         var anchor = document.querySelector('#chat-list-view .cl-search');
-        if (!anchor || document.getElementById('ni-row')) return false;
+        var bell = document.getElementById('home-bell');
+        if (document.getElementById('ni-row') || document.querySelector('.ni-panel')) return false;
+        if (!anchor && !bell) return false;
+        if (anchor) {
         row = document.createElement('button');
         row.type = 'button'; row.id = 'ni-row'; row.className = 'ni-row'; row.setAttribute('aria-label', tr('ni_title', 'Notificaciones'));
         row.innerHTML = '<span class="ni-ico">' + ICON_BELL + '</span><span class="ni-mid"><b>' + esc(tr('ni_title', 'Notificaciones')) + '</b><span>' + esc(tr('ni_sub', 'Likes, seguidores y solicitudes')) + '</span></span><span class="ni-badge" hidden>0</span>';
         anchor.parentNode.insertBefore(row, anchor);
+        }
         panel = document.createElement('div'); panel.className = 'ni-panel'; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', tr('ni_title', 'Notificaciones'));
         panel.innerHTML = '<div class="ni-head"><button type="button" class="ni-back" aria-label="' + esc(tr('cfg_back', 'Volver')) + '">' + ICON_BACK + '</button><h2>' + esc(tr('ni_title', 'Notificaciones')) + '</h2></div><div class="ni-body"></div>';
         document.body.appendChild(panel);
-        row.addEventListener('click', openPanel);
+        if (row) row.addEventListener('click', openPanel);
+        if (bell) bell.addEventListener('click', openPanel);
         panel.querySelector('.ni-back').addEventListener('click', function () { closePanel(false); });
         panel.querySelector('.ni-body').addEventListener('click', onClick);
         window.addEventListener('popstate', function () { closePanel(true); });

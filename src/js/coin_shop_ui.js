@@ -5,6 +5,7 @@
  *   SeeYouShop.chatStreakHint(friendId) -> igual, para la racha de un chat con un amigo
  * Destacar un Tic se hace desde el menu del propio Tic (tics_ui.js).
  */
+window.SeeYouIcons = window.SeeYouIcons || (function () { var P = {"sparkle": "<path d=\"M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z\"/><path d=\"M19 15l.7 2.3L22 18l-2.3.7L19 21l-.7-2.3L16 18l2.3-.7z\"/>", "trophy": "<path d=\"M8 21h8M12 17v4\"/><path d=\"M7 4h10v5a5 5 0 0 1-10 0z\"/><path d=\"M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4\"/>", "gift": "<rect x=\"3\" y=\"8\" width=\"18\" height=\"4\" rx=\"1\"/><path d=\"M12 8v13M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8\"/><path d=\"M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5\"/>", "palette": "<path d=\"M12 3a9 9 0 1 0 0 18c1.2 0 2-.8 2-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8z\"/><circle cx=\"7.5\" cy=\"11\" r=\"1\"/><circle cx=\"10.5\" cy=\"7\" r=\"1\"/><circle cx=\"15\" cy=\"7.5\" r=\"1\"/>", "calendar": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"3\"/><path d=\"M8 3v4M16 3v4M3 10h18\"/>", "heart": "<path d=\"M12 20s-7-4.4-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.6-9 9-9 9z\"/>", "rocket": "<path d=\"M5 15c-1.5 1.3-2 5-2 5s3.7-.5 5-2\"/><path d=\"M14 4c3-1 6-1 7-1 0 1 0 4-1 7l-6 6-6-6z\"/><path d=\"M9 12l-3-.5L8 8l3-.5M12 15l.5 3 3.5-2 .5-3\"/><circle cx=\"15.5\" cy=\"8.5\" r=\"1.3\"/>", "flame": "<path d=\"M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z\"/>", "shield": "<path d=\"M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z\"/><path d=\"M9 12l2 2 4-4\"/>", "chat": "<path d=\"M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.3A8 8 0 1 1 21 12z\"/>"}; var o = {}; Object.keys(P).forEach(function (k) { o[k] = function (sz) { sz = sz || 20; return '<svg viewBox="0 0 24 24" width="' + sz + '" height="' + sz + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block">' + P[k] + '</svg>'; }; }); return o; })();
 (function () {
     'use strict';
     if (window.SeeYouShop) return;
@@ -94,8 +95,8 @@
     }
     function usesHTML(cfg) {
         return '<div class="cn-card"><h4>' + esc(T('shop_uses_title', 'Qué puedes hacer con ellas')) + '</h4>' +
-            '<div class="cn-row"><div class="cn-ic">🚀</div><div><b>' + esc(T('shop_use_boost', 'Destacar un Tic')) + '</b><span>' + esc(T('shop_use_boost_desc', '{{c}} monedas: durante {{h}} h sale {{x}} veces más en los feeds. Desde el menú ⋯ de tu Tic.').replace('{{c}}', cfg.boost.coins).replace('{{h}}', cfg.boost.hours).replace('{{x}}', cfg.boost.multiplier)) + '</span></div></div>' +
-            '<div class="cn-row"><div class="cn-ic">🔥</div><div><b>' + esc(T('shop_use_streak', 'Restaurar una racha')) + '</b><span>' + esc(T('shop_use_streak_desc2', 'Si pierdes la racha (hasta {{d}} días seguidos), la recuperas con un protector. Los consigues gratis cada mes o con monedas en la pestaña Rachas.').replace('{{d}}', cfg.restore.maxMissed)) + '</span></div></div></div>';
+            '<div class="cn-row"><div class="cn-ic">' + SeeYouIcons.rocket(20) + '</div><div><b>' + esc(T('shop_use_boost', 'Destacar un Tic')) + '</b><span>' + esc(T('shop_use_boost_desc', '{{c}} monedas: durante {{h}} h sale {{x}} veces más en los feeds. Desde el menú ⋯ de tu Tic.').replace('{{c}}', cfg.boost.coins).replace('{{h}}', cfg.boost.hours).replace('{{x}}', cfg.boost.multiplier)) + '</span></div></div>' +
+            '<div class="cn-row"><div class="cn-ic">' + SeeYouIcons.flame(20) + '</div><div><b>' + esc(T('shop_use_streak', 'Restaurar una racha')) + '</b><span>' + esc(T('shop_use_streak_desc2', 'Si pierdes la racha (hasta {{d}} días seguidos), la recuperas con un protector. Los consigues gratis cada mes o con monedas en la pestaña Rachas.').replace('{{d}}', cfg.restore.maxMissed)) + '</span></div></div></div>';
     }
 
     /* ---------- comprar monedas ---------- */
@@ -115,8 +116,8 @@
                 return '<div class="shop-pk"><div><b>' + esc(p.coins) + ' ' + esc(T('shop_coins', 'monedas')) + '</b><span>' + esc(price(p.amountCents)) + '</span></div><button type="button" data-pk="' + esc(p.id) + '">' + esc(T('shop_buy', 'Comprar')) + '</button></div>';
             }).join('');
             html += '</div><div class="cn-card"><h4>' + esc(T('shop_uses_title', 'Qué puedes hacer con ellas')) + '</h4>' +
-                '<div class="cn-row"><div class="cn-ic">🚀</div><div><b>' + esc(T('shop_use_boost', 'Destacar un Tic')) + '</b><span>' + esc(T('shop_use_boost_desc', '{{c}} monedas: durante {{h}} h sale {{x}} veces más en los feeds. Desde el menú ⋯ de tu Tic.').replace('{{c}}', cfg.boost.coins).replace('{{h}}', cfg.boost.hours).replace('{{x}}', cfg.boost.multiplier)) + '</span></div></div>' +
-                '<div class="cn-row"><div class="cn-ic">🔥</div><div><b>' + esc(T('shop_use_streak', 'Restaurar una racha')) + '</b><span>' + esc(T('shop_use_streak_desc2', 'Si pierdes la racha (hasta {{d}} días seguidos), la recuperas con un protector. Los consigues gratis cada mes o con monedas en la pestaña Rachas.').replace('{{d}}', cfg.restore.maxMissed)) + '</span></div></div></div>';
+                '<div class="cn-row"><div class="cn-ic">' + SeeYouIcons.rocket(20) + '</div><div><b>' + esc(T('shop_use_boost', 'Destacar un Tic')) + '</b><span>' + esc(T('shop_use_boost_desc', '{{c}} monedas: durante {{h}} h sale {{x}} veces más en los feeds. Desde el menú ⋯ de tu Tic.').replace('{{c}}', cfg.boost.coins).replace('{{h}}', cfg.boost.hours).replace('{{x}}', cfg.boost.multiplier)) + '</span></div></div>' +
+                '<div class="cn-row"><div class="cn-ic">' + SeeYouIcons.flame(20) + '</div><div><b>' + esc(T('shop_use_streak', 'Restaurar una racha')) + '</b><span>' + esc(T('shop_use_streak_desc2', 'Si pierdes la racha (hasta {{d}} días seguidos), la recuperas con un protector. Los consigues gratis cada mes o con monedas en la pestaña Rachas.').replace('{{d}}', cfg.restore.maxMissed)) + '</span></div></div></div>';
             el.innerHTML = html;
             el.addEventListener('click', function (e) {
                 var b = e.target.closest('[data-pk]');
@@ -140,7 +141,7 @@
         var ov = document.createElement('div'); ov.className = 'rs-ov';
         ov.innerHTML = '<div class="rs-sheet" role="dialog" aria-modal="true"><div class="rs-flame dead"><div class="rs-fire"></div></div>' +
             '<div class="rs-title">' + esc(label) + '</div>' +
-            '<div class="rs-chip ' + (have ? 'own' : 'none') + '"><span class="rs-sh">🛡️</span><span class="rs-n"><b class="o">' + have + '</b></span></div>' +
+            '<div class="rs-chip ' + (have ? 'own' : 'none') + '"><span class="rs-sh">' + SeeYouIcons.shield(26) + '</span><span class="rs-n"><b class="o">' + have + '</b></span></div>' +
             '<button class="rs-go" type="button">' + esc(goTxt) + '</button>' +
             '<button class="rs-no" type="button">' + esc(T('shop_restore_no', 'Ahora no')) + '</button></div>';
         function close(remember) {
@@ -197,6 +198,7 @@
             '.rs-flame.ok{animation:rsBounce .7s cubic-bezier(.2,1.4,.4,1) both}.rs-flame.ok:after{animation:rsBurst .9s ease-out both}' +
             '.rs-title{font-size:23px;font-weight:900;line-height:1.2;letter-spacing:-.01em;max-width:300px;animation:rsRise .5s ease .3s both}.rs-title.swap{animation:rsRise .45s ease both}' +
             '.rs-chip{display:inline-flex;align-items:center;gap:10px;border-radius:999px;padding:8px 22px;font-size:26px;font-weight:900;animation:rsPop .55s cubic-bezier(.2,1.4,.4,1) .42s both}.rs-chip.own{background:#FFF3D6;color:#7A4E00}.rs-chip.none{background:#EEF1F6;color:#8A93A5}.rs-chip.none .rs-sh{filter:grayscale(1);opacity:.7}' +
+            '.rs-chip.own .rs-sh{color:#B45309}.rs-chip.none .rs-sh{color:#8A93A5}.sk-ic{color:#9A3412}.sk-ic svg{display:block}' +
             '.rs-sh{display:inline-block;animation:rsWiggle 3.2s ease-in-out 1.6s infinite}.rs-sh.used{animation:rsUsed .5s ease both}' +
             '.rs-n{position:relative;display:inline-block;height:1.15em;line-height:1.15em;min-width:.7em;overflow:hidden;text-align:center}.rs-n b{display:block;font-weight:900}.rs-n b.out{animation:rsOut .45s ease .1s both}.rs-n b.in{position:absolute;left:0;right:0;top:0;animation:rsIn .45s ease .1s both}' +
             '.rs-go{position:relative;overflow:hidden;appearance:none;border:0;width:100%;border-radius:999px;padding:17px 20px;font:900 17px system-ui,sans-serif;color:#fff;background:linear-gradient(180deg,#FB923C,#E8651A);box-shadow:0 12px 26px -10px rgba(232,101,26,.8);cursor:pointer;margin-top:4px;transition:transform .12s,opacity .3s,max-height .35s,padding .35s,margin .35s;animation:rsRise .5s ease .52s both}' +
@@ -260,7 +262,7 @@
                     '<div class="sk-n own"><b>' + w.stock + '</b><span>' + esc(T('st_bought', 'Comprados')) + '</span></div></div>' +
                     '<button type="button" class="sk-buy' + (alt ? ' alt' : '') + '" data-kind="' + kind + '">' + esc(T('st_buy', 'Comprar · {{c}}').replace('{{c}}', w.price)) + coinDot(18) + '</button></div>';
             }
-            el.innerHTML = card('chat', d.chat, '💬', '#DBEAFE', T('st_chat_title', 'Protectores de chat'), false) + card('tic', d.tic, '🔥', '#FFEDD5', T('st_tic_title', 'Protectores de racha de Tics'), true);
+            el.innerHTML = card('chat', d.chat, SeeYouIcons.chat(22), '#DBEAFE', T('st_chat_title', 'Protectores de chat'), false) + card('tic', d.tic, SeeYouIcons.flame(22), '#FFEDD5', T('st_tic_title', 'Protectores de racha de Tics'), true);
         }
         function load() { return call('GET', '/api/streak/protectors').then(function (r) { if (!el.isConnected) return; if (!r.ok) { el.innerHTML = '<div class="cn-empty">' + esc(r.data.message || T('generic_connection_error', 'Error de conexión')) + '</div>'; return; } draw(r.data); }); }
         el.onclick = function (e) {

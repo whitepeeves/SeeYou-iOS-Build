@@ -29,7 +29,7 @@
     </style>
     <link rel="stylesheet" href="css/tics.css?v=19">
     <link rel="stylesheet" href="css/tic_viewer.css?v=19">
-    <script defer src="js/tics_ui.js?v=57"></script>
+    <script defer src="js/tics_ui.js?v=58"></script>
     <script defer src="js/tic_viewer.js?v=14"></script>
     <script defer src="js/home_header.js?v=1"></script>
     <script defer src="js/onboarding_tutorial.js?v=4"></script>
@@ -37,11 +37,11 @@
     <script defer src="js/ads_ui.js?v=5"></script>
     <script defer src="js/qr_mini.js?v=1"></script>
     <script src="js/nomoney.js?v=2"></script>
-    <script defer src="js/coins_ui.js?v=38"></script>
+    <script defer src="js/coins_ui.js?v=39"></script>
     <script defer src="js/swipe_nav.js?v=4"></script>
-    <script defer src="js/coin_shop_ui.js?v=79"></script>
+    <script defer src="js/coin_shop_ui.js?v=80"></script>
     <script defer src="js/realtime.js?v=1"></script>
-    <script defer src="js/premium_ui.js?v=9"></script>
+    <script defer src="js/premium_ui.js?v=10"></script>
     <script defer src="js/admob_ui.js?v=6"></script>
     <script defer src="js/creator_ui.js?v=5"></script>
     <script defer src="js/support_ui.js?v=3"></script>
@@ -2823,6 +2823,11 @@
         .home-brand-name { font-size: 25px; font-weight: 800; letter-spacing: -.01em; color: #1B3A5C; }
         .home-streak { display: inline-flex; align-items: center; gap: 6px; flex: none; padding: 8px 14px; border-radius: 999px; background: #FDF1E7; color: #E8651A; font-weight: 800; font-size: 18px; line-height: 1; }
         .home-streak[hidden] { display: none; }
+        .home-top-right { display: flex; align-items: center; gap: 8px; flex: none; }
+        .home-bell { position: relative; width: 38px; height: 38px; border-radius: 50%; border: 0; background: #EEF1F6; color: #3B4252; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; -webkit-tap-highlight-color: transparent; }
+        .home-bell svg { width: 20px; height: 20px; display: block; }
+        .home-bell-badge { position: absolute; top: -3px; right: -3px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: #EF4444; color: #fff; font-size: 10px; font-weight: 700; line-height: 17px; text-align: center; box-sizing: border-box; border: 2px solid #fff; }
+        .home-bell-badge[hidden] { display: none; }
         .home-streak svg { width: 20px; height: 20px; display: block; }
         .home-streak b { font-weight: 800; font-variant-numeric: tabular-nums; }
         .stories-title {
@@ -2968,6 +2973,7 @@
     <script src="config.js?v=31"></script>
     <script src="js/back_button.js?v=3"></script>
     <script src="js/notifications_system.js?v=12"></script>
+    <script src="js/notif_inbox.js?v=4" defer></script>
     <script>
         (async function () {
             const splash = document.getElementById('initial-splash');
@@ -3187,9 +3193,15 @@
                     <img class="home-logo" src="aros.png" alt="SeeYou" style="object-fit:contain">
                     <img class="brand-wordmark" src="logotipo-texto.png" alt="SeeYou" style="height:22px;width:auto;display:block">
                 </div>
+                <div class="home-top-right">
                 <div class="home-streak" id="home-streak" hidden title="Tu racha" data-i18n-title="hm_my_streak" aria-label="Tu racha" data-i18n-aria-label="hm_my_streak">
                     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M19.48 12.35c-1.57-4.08-7.16-4.3-5.81-10.23.1-.44-.37-.78-.75-.55C9.29 3.71 6.68 8 8.87 13.62c.18.46-.36.89-.75.59-1.81-1.37-2-3.34-1.84-4.75.06-.52-.62-.77-.91-.34C4.69 10.16 4 11.84 4 14.37c.38 5.6 5.11 7.32 6.81 7.54 2.43.31 5.06-.14 6.95-1.87 2.08-1.93 2.84-5.01 1.72-7.69zm-9.28 5.03c1.44-.35 2.18-1.39 2.38-2.31.33-1.43-.96-2.83-.09-5.09.33 1.87 3.27 3.04 3.27 5.08.08 2.53-2.66 4.7-5.56 2.32z"/></svg>
                     <b id="home-streak-days">0</b>
+                </div>
+                <button type="button" class="home-bell" id="home-bell" title="Notificaciones" data-i18n-title="ni_title" aria-label="Notificaciones" data-i18n-aria-label="ni_title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>
+                    <span class="home-bell-badge" id="home-bell-badge" hidden>0</span>
+                </button>
                 </div>
             </div>
             <div class="horizontal-feed-container" id="horizontal-feed">

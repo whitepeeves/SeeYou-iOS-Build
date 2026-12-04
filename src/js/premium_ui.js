@@ -39,7 +39,7 @@
             P.onChange.forEach(function (fn) { try { fn(P); } catch (e) { } });
             render();
             try { window.dispatchEvent(new Event('seeyou-premium')); } catch (e) { }
-            if (r.data.dailyGiven) { toast(T('pm_daily_coins', '+{{n}} monedas de tu Premium').replace('{{n}}', r.data.dailyCoins)); try { var uid = localStorage.getItem('current_user_id'); if (window.SeeYouCoins && SeeYouCoins.checkGain && uid) SeeYouCoins.checkGain(uid); } catch (e) { } }
+            if (r.data.dailyGiven) { try { var uid = localStorage.getItem('current_user_id'); if (window.SeeYouCoins && SeeYouCoins.checkGain && uid) SeeYouCoins.checkGain(uid, 'silent'); } catch (e) { } }
             return r.data;
         });
     }
