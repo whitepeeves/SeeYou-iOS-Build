@@ -178,17 +178,15 @@ jobs:
           APPSTORE_API_KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
           APPSTORE_API_ISSUER_ID: ${{ secrets.APPSTORE_API_ISSUER_ID }}
           BUNDLE_ID: com.seeyouonline.app
-          MARKETING_VERSION: "1.1.1"
         run: |
           pip3 install --quiet --break-system-packages pyjwt cryptography
 
-          NEXT_BUILD=$(python3 - << 'PYEOF'
+          RESULT=$(python3 - << 'PYEOF'
           import jwt, time, os, json, sys, urllib.request, urllib.error
 
           key_id = os.environ["APPSTORE_API_KEY_ID"]
           issuer_id = os.environ["APPSTORE_API_ISSUER_ID"]
           bundle_id = os.environ["BUNDLE_ID"]
-          marketing_version = os.environ["MARKETING_VERSION"]
           key_path = os.path.expanduser(f"~/.appstoreconnect/private_keys/AuthKey_{key_id}.p8")
           private_key = open(key_path).read()
 
@@ -233,19 +231,47 @@ jobs:
               except (ValueError, KeyError):
                   pass
 
-          print(last_version + 1)
+          # Version visible AUTOMATICA: si la mas alta de la App Store ya esta publicada (su "tren" de TestFlight
+          # esta cerrado), se sube el ultimo numero (1.1.1 -> 1.1.2); si todavia no esta publicada, se sigue con ella.
+          def parts(v):
+              return tuple(int(x) for x in v.split("."))
+          def norm(v):
+              p = list(parts(v))
+              while len(p) < 3:
+                  p.append(0)
+              return tuple(p)
+          vers = get(f"https://api.appstoreconnect.apple.com/v1/apps/{app_id}/appStoreVersions?limit=50")["data"]
+          released_states = {"READY_FOR_SALE", "REPLACED_WITH_NEW_VERSION", "REMOVED_FROM_SALE", "DEVELOPER_REMOVED_FROM_SALE", "PENDING_DEVELOPER_RELEASE", "PROCESSING_FOR_DISTRIBUTION", "PENDING_APPLE_RELEASE"}
+          top = None
+          for x in vers:
+              vs = x["attributes"]["versionString"]
+              if top is None or norm(vs) > norm(top["attributes"]["versionString"]):
+                  top = x
+          if top is None:
+              marketing = "1.0.0"
+          elif top["attributes"]["appStoreState"] in released_states:
+              t = list(norm(top["attributes"]["versionString"]))
+              # TestFlight tambien puede tener ya un tren mas alto del que solo hubo pruebas: se salta tambien.
+              t[2] += 1
+              marketing = ".".join(str(n) for n in t)
+          else:
+              marketing = top["attributes"]["versionString"]
+
+          print(f"{marketing} {last_version + 1}")
           PYEOF
           )
 
-          echo "Siguiente numero de build: $NEXT_BUILD"
-          echo "NEXT_BUILD=$NEXT_BUILD" >> "$GITHUB_ENV"
+          set -- $RESULT
+          echo "Version visible: $1 | Siguiente numero de build: $2"
+          echo "MARKETING_VERSION=$1" >> "$GITHUB_ENV"
+          echo "NEXT_BUILD=$2" >> "$GITHUB_ENV"
 
       - name: Set build number
         run: |
           cd ios/App
           xcrun agvtool new-version -all "$NEXT_BUILD"
           # La version visible (CFBundleShortVersionString) sale del proyecto Xcode (1.01): hay que fijarla aqui tambien.
-          sed -i '' 's/MARKETING_VERSION = 1.01;/MARKETING_VERSION = 1.1.1;/g' App.xcodeproj/project.pbxproj
+          sed -i '' "s/MARKETING_VERSION = [^;]*;/MARKETING_VERSION = $MARKETING_VERSION;/g" App.xcodeproj/project.pbxproj
           grep -n "MARKETING_VERSION" App.xcodeproj/project.pbxproj
 
       - name: Archive signed iOS app
