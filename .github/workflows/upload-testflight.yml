@@ -227,7 +227,9 @@ jobs:
           last_version = 0
           for b in builds["data"]:
               try:
-                  last_version = max(last_version, int(b["attributes"]["version"]))
+                  v = int(b["attributes"]["version"])
+                  if v < 100000:  # ignora numeros raros antiguos (p. ej. marcas de fecha)
+                      last_version = max(last_version, v)
               except (ValueError, KeyError):
                   pass
 
@@ -242,6 +244,9 @@ jobs:
         run: |
           cd ios/App
           xcrun agvtool new-version -all "$NEXT_BUILD"
+          # La version visible (CFBundleShortVersionString) sale del proyecto Xcode (1.01): hay que fijarla aqui tambien.
+          sed -i '' 's/MARKETING_VERSION = 1.01;/MARKETING_VERSION = 1.2;/g' App.xcodeproj/project.pbxproj
+          grep -n "MARKETING_VERSION" App.xcodeproj/project.pbxproj
 
       - name: Archive signed iOS app
         run: |
