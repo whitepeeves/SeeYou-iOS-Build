@@ -221,13 +221,15 @@ jobs:
           apps = get(f"https://api.appstoreconnect.apple.com/v1/apps?filter[bundleId]={bundle_id}")
           app_id = apps["data"][0]["id"]
 
-          # Filtramos por la version marketing actual: asi, al subir de version, el build
-          # vuelve a arrancar limpio desde 1 en vez de arrastrar los numeros de la version anterior.
-          builds = get(f"https://api.appstoreconnect.apple.com/v1/builds?filter[app]={app_id}&filter[preReleaseVersion.version]={marketing_version}&sort=-version&limit=1")
-          if builds["data"]:
-              last_version = int(builds["data"][0]["attributes"]["version"])
-          else:
-              last_version = 0
+          # Apple exige que el numero de build sea mayor que TODOS los anteriores de la app (aunque cambie la version
+          # marketing), asi que se toma el maximo entre todas las builds subidas.
+          builds = get(f"https://api.appstoreconnect.apple.com/v1/builds?filter[app]={app_id}&limit=200")
+          last_version = 0
+          for b in builds["data"]:
+              try:
+                  last_version = max(last_version, int(b["attributes"]["version"]))
+              except (ValueError, KeyError):
+                  pass
 
           print(last_version + 1)
           PYEOF
