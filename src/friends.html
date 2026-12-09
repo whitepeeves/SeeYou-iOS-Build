@@ -1070,12 +1070,14 @@
                 const r = u && u.reason;
                 if (!r) return '';
                 if (r.type === 'tag' && r.tag) return `<div class="fr-mutual fr-why">${esc(FT('fr_reason_tag', 'Sube Tics de #{{tag}}, como los que te gustan', { tag: r.tag }))}</div>`;
+                if (r.type === 'topic' && r.topic) return `<div class="fr-mutual fr-why">${esc(FT('fr_reason_topic', 'Sube Tics de {{topic}}, uno de tus temas', { topic: r.topic }))}</div>`;
                 if (r.type === 'active') return `<div class="fr-mutual fr-why">${esc(FT('fr_reason_active', 'Activo hoy'))}</div>`;
                 return '';
             }
             function reasonChip(r) {
                 if (!r) return '';
                 if (r.type === 'tag' && r.tag) return FT('fr_dt_tag', 'Tu tema: #{{tag}}', { tag: r.tag });
+                if (r.type === 'topic' && r.topic) return FT('fr_dt_topic', 'Tu tema: {{topic}}', { topic: r.topic });
                 if (r.type === 'popular') return FT('fr_dt_popular', 'Popular');
                 return FT('fr_dt_new', 'Nuevo hoy');
             }

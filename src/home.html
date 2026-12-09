@@ -2992,6 +2992,7 @@
     <script src="js/back_button.js?v=3"></script>
     <script src="js/notifications_system.js?v=12"></script>
     <script src="js/notif_inbox.js?v=4" defer></script>
+    <script src="js/interests_ui.js?v=1" defer></script>
     <script>
         (async function () {
             const splash = document.getElementById('initial-splash');
@@ -3503,6 +3504,16 @@
                             <button type="button" class="cfg-lang-row" data-lang-name="hangugeo" onclick="CONFIG.setLanguage('ko')">한국어</button>
                         </div>
                         <p id="language-no-results" class="cfg-lang-empty" hidden data-i18n="ch_noresults_t">Sin resultados</p>
+                    </div>
+
+                    <p class="cfg-section-title" data-i18n="cfg_personalization">PERSONALIZACIÓN</p>
+                    <div class="cfg-card">
+                        <button type="button" class="cfg-row" onclick="showInterests()">
+                            <span class="cfg-icon"><span class="material-icons-outlined">interests</span></span>
+                            <span class="cfg-label i18n-text" data-i18n="int_title">Mis intereses</span>
+                            <span class="cfg-meta" id="cfg-interests-count"></span>
+                            <span class="material-icons-outlined cfg-chevron">chevron_right</span>
+                        </button>
                     </div>
 
                     <p class="cfg-section-title" data-i18n="cfg_premium_sec">SEEYOU PREMIUM</p>
@@ -5565,7 +5576,7 @@
         // configuracion, sin cerrarla, y su flecha vuelve a ella.
         function settingsIsOpen() { const sp = document.getElementById('profile-settings-panel'); return !!sp && !sp.hidden; }
         function backToSettings() {
-            ['account-security-panel','change-password-panel','sessions-panel','blocked-panel'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
+            ['account-security-panel','change-password-panel','sessions-panel','blocked-panel','interests-panel','interests-how-panel'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
             if (!settingsIsOpen()) showProfileMain();
         }
         function backFromSessions() {
