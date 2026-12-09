@@ -226,3 +226,14 @@ body[data-theme="dark"] .tic-theme-full, body[data-theme="blue"] .tic-theme-full
 
 .tic-comment-actions { display: flex; gap: 14px; align-items: center; }
 .tic-report-btn { font-weight: 600; opacity: .75; }
+
+/* Respuestas: sangria con linea guia y barra "Respondiendo a @X" cancelable */
+.tic-comment--reply { margin-left: 34px; padding-left: 10px; border-left: 2px solid rgba(120, 150, 200, .35); }
+.tic-reply-chip { display: flex; align-items: center; gap: 8px; margin-top: 8px; padding: 6px 8px 6px 12px; border-radius: 12px; font-size: 12px; background: rgba(59, 130, 246, .12); color: var(--tc-text); }
+.tic-reply-chip span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tic-reply-chip b { color: #3B82F6; }
+.tic-reply-chip button { flex: none; width: 28px; height: 28px; border: 0; border-radius: 50%; background: transparent; color: inherit; font-size: 18px; line-height: 1; cursor: pointer; }
+.tv-slide .tic-reply-chip { flex: none; background: rgba(122, 167, 232, .2); color: #fff; }
+.tv-slide .tic-reply-chip b { color: #9CC2F7; }
+.tic-comment-form .tic-send { width: 42px; height: 42px; }
+.tv-slide .tic-comment-form .tic-send { background: #2F6FDD; color: #fff; }

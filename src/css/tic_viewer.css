@@ -196,7 +196,7 @@ body.tv-open .top-right-actions { display: none !important; }
    y algunos comentarios quedaban cortados). `transform` la desplaza en watchKeyboard() de
    tics_ui.js cuando se abre el teclado. */
 .tv-slide .tic-comments {
-    position: absolute; left: 0; right: 0; bottom: 0; height: auto; max-height: min(52%, 440px); z-index: 8; /* baja: se sigue viendo el Tic; con pocos comentarios mide solo lo que ocupan */
+    position: absolute; left: 0; right: 0; bottom: 0; height: auto; max-height: min(62%, 520px); z-index: 8; /* baja: se sigue viendo el Tic; con pocos comentarios mide solo lo que ocupan */
     background: rgba(8, 20, 36, .92); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
     color: #fff; border-radius: 20px 20px 0 0; padding: 0 14px calc(env(safe-area-inset-bottom, 0px) + 10px);
     display: flex; flex-direction: column; overflow: hidden;
@@ -254,7 +254,7 @@ body.tv-open .top-right-actions { display: none !important; }
 }
 /* Escribiendo: la hoja sube hasta el teclado, la lista sigue visible encima y la barra de abajo de la app se oculta. */
 body.tv-composing .bottom-nav-bar { display: none !important; }
-.tv-slide .tic-comments.tv-typing { max-height: min(78%, 520px); }
+.tv-slide .tic-comments.tv-typing { max-height: min(46%, 300px); }
 .tv-slide .tic-comments.tv-stickers { max-height: min(74%, 600px); }
 .tv-slide .tic-comment-form .tic-stk-btn { color: rgba(255, 255, 255, .85); background: rgba(255, 255, 255, .12); }
 .tv-slide .tic-comment-form .tic-stk-btn.is-on { color: #9CC2F7; background: rgba(122, 167, 232, .25); }
@@ -282,3 +282,10 @@ body.tv-composing .bottom-nav-bar { display: none !important; }
 .tv-slide .tic-stk-menu { background: #1c2b42; }
 .tv-slide .tic-stk-menu button { color: #fff; }
 .tv-slide .tic-stk-menu button.danger { color: #ff8a8a; }
+
+/* Comentarios abiertos: el Tic se encoge arriba con su proporcion real (object-fit: contain) y la hoja queda debajo, sin taparlo. */
+.tv-slide .tic-media { transition: top .3s cubic-bezier(.22, .61, .36, 1), bottom .3s cubic-bezier(.22, .61, .36, 1), border-radius .3s ease; }
+.tv-slide.tv-cm-open .tic-media { top: calc(env(safe-area-inset-top, 0px) + 58px); bottom: var(--cm-bottom, 0px); border-radius: 14px; }
+.tv-slide.tv-cm-open .tic-actions, .tv-slide.tv-cm-open .tic-meta, .tv-slide.tv-cm-open .tic-caption, .tv-slide.tv-cm-open .tv-seemore { opacity: 0; pointer-events: none; }
+.tv-slide .tic-actions, .tv-slide .tic-meta, .tv-slide .tic-caption { transition: opacity .2s ease; }
+@media (prefers-reduced-motion: reduce) { .tv-slide .tic-media { transition: none; } }

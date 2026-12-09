@@ -192,7 +192,7 @@
         if (c && c.userId && hiddenIds[String(c.userId)]) return '';
         var name = c.userName || c.username || (c.userId && userCache[c.userId] && userCache[c.userId].name) || CONFIG.translate('tic_default_user', 'Usuario');
         var av = c.userId && userCache[c.userId] ? userCache[c.userId].avatar : '';
-        return '<div class="tic-comment"><a class="tic-avatar tic-avatar--xs" href="' + profileHref(c.userId) + '" data-uid="' + esc(c.userId || '') + '">' + avatarInner(name, av) + '</a>' +
+        return '<div class="tic-comment' + (c.replyToUserName ? ' tic-comment--reply' : '') + '"><a class="tic-avatar tic-avatar--xs" href="' + profileHref(c.userId) + '" data-uid="' + esc(c.userId || '') + '">' + avatarInner(name, av) + '</a>' +
             '<div class="tic-comment-body"><a class="tic-comment-name" href="' + profileHref(c.userId) + '" data-uid="' + esc(c.userId || '') + '" data-role="name">' + esc(name) + '</a> ' +
             (c.replyToUserName ? '<span class="tic-reply-to">↪ ' + esc(c.replyToUserName) + '</span> ' : '') +
             (c.sticker ? '<img class="tic-comment-sticker" data-stk-src="' + esc(c.sticker) + '" src="' + esc(assetUrl(c.sticker)) + '" alt="Sticker" loading="lazy" decoding="async">' : '<span>' + linkifyTags(c.text || '') + '</span>') +
@@ -651,6 +651,7 @@
             // el Tic se siga viendo igual de bien; solo flota el cuadro de escribir, justo encima
             // del teclado, en vez de subir toda la hoja (lo que antes tapaba la parte de arriba del Tic).
             panel.style.transform = keyboardInset > 40 ? 'translateY(-' + keyboardInset + 'px)' : '';
+            layoutCommentsPanel(panel);
         }
         var onResize = function () {
             var el = document.activeElement;
@@ -698,6 +699,7 @@
                 panel.style.transform = '';
                 panel.classList.remove('tv-typing');
                 document.body.classList.remove('tv-composing');
+                setTimeout(function () { layoutCommentsPanel(panel); }, 60);
                 try {
                     var navEl = document.querySelector('.bottom-nav-bar');
                     var navH = (navEl && getComputedStyle(navEl).display !== 'none') ? Math.round(navEl.getBoundingClientRect().height) : 0;
@@ -707,6 +709,37 @@
             if (scroller) setTimeout(function () { scroller.style.overflow = ''; }, 50);
         });
     })();
+
+    /* Comentarios en el visor: el Tic NO se tapa, se encoge arriba (con la proporcion real de la foto/video,
+       no la del fondo difuminado) y la hoja ocupa el resto. Se publica --cm-bottom en el slide y el CSS
+       (tic_viewer.css) recoloca solo .tic-media. */
+    function layoutCommentsPanel(panel) {
+        try {
+            var slide = panel && panel.closest('.tv-slide');
+            if (!slide || !slide.classList.contains('tv-cm-open')) return;
+            var typing = panel.classList.contains('tv-typing');
+            var vv = window.visualViewport;
+            var inset = (typing && vv) ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0;
+            if (inset < 40) inset = 0;
+            var navH = parseFloat(panel.style.bottom) || 0;
+            var topPad = 58;
+            var avail = slide.clientHeight - inset - navH - topPad;
+            var vid = slide.querySelector('.tv-video'), img = slide.querySelector('.tic-img');
+            var ratio = 0.75;
+            if (vid && vid.videoWidth && vid.videoHeight) ratio = vid.videoWidth / vid.videoHeight;
+            else if (img && img.naturalWidth && img.naturalHeight) ratio = img.naturalWidth / img.naturalHeight;
+            var photoWant = slide.clientWidth / Math.max(.3, ratio);
+            var minP = typing ? 150 : 220;
+            var panelH = Math.max(minP, avail - Math.min(photoWant, avail - minP));
+            if (typing) panelH = Math.min(panelH, 300, avail * 0.6);
+            panel.style.height = Math.round(panelH) + 'px';
+            slide.style.setProperty('--cm-bottom', Math.round(navH + panelH + inset) + 'px');
+            if (img && !img.complete && !img._cmL) {
+                img._cmL = true;
+                img.addEventListener('load', function () { layoutCommentsPanel(panel); }, { once: true });
+            }
+        } catch (e) { }
+    }
 
     function toggleComments(card, forceOpen) {
         var panel = card.querySelector('.tic-comments');
@@ -730,6 +763,8 @@
                     panel.style.bottom = navH + 'px';
                     panel.style.paddingBottom = '10px';
                 } catch (e) { }
+                var cmSlide = panel.closest('.tv-slide');
+                if (cmSlide) { cmSlide.classList.add('tv-cm-open'); layoutCommentsPanel(panel); }
                 // panel.offsetHeight (forzar reflow sincrono) no basta en WKWebView/iOS: a veces
                 // el navegador no llega a pintar ese frame "cerrado" antes de aplicar tc-open, y
                 // la hoja aparece ya abierta sin animar. Con un doble requestAnimationFrame nos
@@ -743,6 +778,8 @@
             } else {
                 panel.classList.remove('tc-open');
                 panel.style.transform = '';
+                var cmSlide2 = panel.closest('.tv-slide');
+                if (cmSlide2) { cmSlide2.classList.remove('tv-cm-open'); cmSlide2.style.removeProperty('--cm-bottom'); }
                 setTimeout(function () {
                     if (!panel.classList.contains('tc-open')) panel.style.display = 'none';
                 }, 320);
@@ -761,6 +798,7 @@
 
     function clearReply(card) {
         delete card.dataset.replyTo;
+        var chip = card.querySelector('.tic-reply-chip'); if (chip) chip.remove();
         var input = card.querySelector('.tic-comment-input');
         if (input && input.dataset.basePlaceholder != null) input.placeholder = input.dataset.basePlaceholder;
     }
@@ -769,6 +807,15 @@
         if (!input) return;
         if (input.dataset.basePlaceholder == null) input.dataset.basePlaceholder = input.placeholder || '';
         card.dataset.replyTo = btn.dataset.cid || '';
+        var oldChip = card.querySelector('.tic-reply-chip'); if (oldChip) oldChip.remove();
+        var formEl = card.querySelector('.tic-comment-form');
+        if (formEl) {
+            var chip = document.createElement('div');
+            chip.className = 'tic-reply-chip';
+            chip.innerHTML = '<span>' + CONFIG.translate('tic_replying_to', 'Respondiendo a') + ' <b></b></span><button type="button" data-act="cancel-reply" aria-label="' + CONFIG.translate('tic_cancel_reply', 'Cancelar respuesta') + '">&times;</button>';
+            chip.querySelector('b').textContent = '@' + (btn.dataset.cuser || btn.dataset.cname || '');
+            formEl.parentNode.insertBefore(chip, formEl);
+        }
         var who = btn.dataset.cuser ? '@' + btn.dataset.cuser + ' ' : '';
         input.placeholder = CONFIG.translate('tic_replying_to', 'Respondiendo a') + ' ' + (btn.dataset.cname || '');
         if (who && input.value.indexOf(who) !== 0) input.value = who + input.value;
@@ -1104,6 +1151,7 @@
         var act = actEl.dataset.act;
         if (act === 'like') { e.stopPropagation(); setLike(card.dataset.pubId, null, card); }
         else if (act === 'comments') { e.stopPropagation(); toggleComments(card); }
+        else if (act === 'cancel-reply') { e.stopPropagation(); clearReply(card); var cin = card.querySelector('.tic-comment-input'); if (cin) { cin.value = ''; cin.focus(); } }
         else if (act === 'send-comment') { e.stopPropagation(); submitComment(card); }
         else if (act === 'stickers') { e.stopPropagation(); toggleStickerTray(card); }
         else if (act === 'reply-comment') { e.stopPropagation(); startReply(card, actEl); }

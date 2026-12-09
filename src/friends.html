@@ -340,6 +340,28 @@
         .fr-searching .fr-tabs, .fr-searching .fr-panel { display: none; }
 
         /* Listas y filas */
+        /* Feed social de Amigos / Siguiendo */
+        .fr-scope { display: flex; border-bottom: 2px solid var(--fr-border); margin: 0 0 14px; }
+        .fr-scope-btn { flex: 1; padding: 11px 0; border: 0; background: none; font: inherit; font-size: 13px; font-weight: 700; letter-spacing: .4px; color: var(--fr-muted); border-bottom: 3px solid transparent; margin-bottom: -2px; cursor: pointer; transition: color .2s, border-color .2s; }
+        .fr-scope-btn.on { color: var(--fr-primary); border-bottom-color: var(--fr-accent); }
+        .fr-feed { display: flex; flex-direction: column; gap: 14px; margin-bottom: 22px; }
+        .fr-feed-h { margin: 6px 2px 10px; font-size: 13px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase; color: var(--fr-muted); }
+        .fr-post { background: var(--fr-card); border-radius: 20px; box-shadow: var(--fr-shadow); overflow: hidden; animation: frPostIn .3s ease both; }
+        @keyframes frPostIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+        .fr-post-head { display: flex; align-items: center; gap: 10px; padding: 12px 14px; }
+        .fr-post-head a { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; color: inherit; text-decoration: none; }
+        .fr-post-name { font-size: 14px; font-weight: 700; color: var(--fr-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .fr-post-when { font-size: 11.5px; color: var(--fr-muted); }
+        .fr-post-media { display: block; width: 100%; padding: 0; border: 0; background: #0B1A2E; cursor: pointer; position: relative; line-height: 0; }
+        .fr-post-media img, .fr-post-media video { width: 100%; max-height: 420px; min-height: 160px; object-fit: contain; display: block; }
+        .fr-post-vid { position: absolute; right: 10px; top: 10px; background: rgba(11, 26, 46, .7); color: #fff; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 10px; line-height: 1.4; }
+        .fr-post-cap { padding: 10px 14px 4px; font-size: 14px; line-height: 1.4; color: var(--fr-text); word-break: break-word; }
+        .fr-post-foot { display: flex; align-items: center; gap: 18px; padding: 8px 14px 12px; font-size: 13px; font-weight: 600; color: var(--fr-muted); }
+        .fr-post-foot .go { margin-left: auto; color: var(--fr-accent); background: none; border: 0; font: inherit; font-weight: 700; cursor: pointer; padding: 6px 0; }
+        .fr-feed-note { text-align: center; color: var(--fr-muted); font-size: 13px; padding: 26px 12px; background: var(--fr-card); border-radius: 18px; box-shadow: var(--fr-shadow); }
+        .fr-feed-more { align-self: center; padding: 10px 22px; border-radius: 22px; border: 1px solid var(--fr-border); background: var(--fr-card); color: var(--fr-primary); font: inherit; font-weight: 700; font-size: 13px; cursor: pointer; }
+        .fr-skel-post { height: 300px; border-radius: 20px; background: linear-gradient(100deg, var(--fr-track) 30%, transparent 50%, var(--fr-track) 70%) 0 0 / 200% 100%; animation: ticSk 1.3s linear infinite; }
+        @keyframes ticSk { to { background-position: -200% 0; } }
         .fr-list { display: flex; flex-direction: column; gap: 10px; }
         .fr-sec-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 4px 2px 12px; }
         .fr-sec-head:not(:first-child) { margin-top: 26px; }
@@ -640,6 +662,12 @@
             </div>
 
             <section class="fr-panel" id="panel-friends" role="tabpanel" aria-labelledby="tab-friends">
+                <div class="fr-scope" role="tablist" aria-label="Publicaciones">
+                    <button type="button" class="fr-scope-btn on" id="fr-scope-friends" data-scope="friends" role="tab" aria-selected="true">AMIGOS</button>
+                    <button type="button" class="fr-scope-btn" id="fr-scope-following" data-scope="following" role="tab" aria-selected="false">SIGUIENDO</button>
+                </div>
+                <div id="fr-feed" class="fr-feed" aria-live="polite"></div>
+                <h3 class="fr-feed-h" id="fr-friends-h">Tus amigos</h3>
                 <div id="friends-list" class="fr-list"></div>
             </section>
 
@@ -1099,6 +1127,73 @@
                 animated.discover = true;
             }
 
+            /* ---- Feed de Amigos / Siguiendo (cada uno por separado; el servidor filtra privacidad y bloqueos) ---- */
+            const feedState = { people: {}, scope: 'friends', data: { friends: null, following: null }, next: { friends: null, following: null }, busy: false };
+            function feedMedia(raw) {
+                let src = raw.data || raw.imageUrl || raw.imgUrl || '';
+                if (typeof src !== 'string') src = '';
+                if (src && !/^(https?:|data:)/.test(src)) src = CONFIG.API_BASE_URL + '/' + src.replace(/^\/?/, '');
+                return src;
+            }
+            function postCard(raw, i) {
+                const aid = String(raw.userId || raw.user_id || '');
+                const known = feedState.people[aid] || state.friends.find(f => f.id === aid) || {};
+                const author = { id: aid, title: raw.author || known.title || raw.username || raw.name || raw.usuario || FT('fr_user_default', 'Usuario'), avatar: raw.foto || raw.avatar || known.avatar || '', verified: !!known.verified };
+                const when = ago(raw.createdAt || raw.date);
+                const src = feedMedia(raw);
+                const likes = Math.max(Array.isArray(raw.likes) ? raw.likes.length : 0, Number(raw.like_count) || 0);
+                const cms = Math.max(Array.isArray(raw.comments) ? raw.comments.length : 0, Number(raw.comment_count) || 0);
+                const open = `home.html?section=inicio&tic=${encodeURIComponent(raw.id)}`;
+                return `<article class="fr-post" style="animation-delay:${Math.min(i, 6) * 40}ms">
+                    <div class="fr-post-head"><a href="${profileHref(author)}">${avatarHtml(author, 40)}<span style="min-width:0"><div class="fr-post-name">${esc(author.title)}</div><div class="fr-post-when">${esc(when)}</div></span></a></div>
+                    ${src ? `<a class="fr-post-media" href="${open}" aria-label="${esc(FT('fr_open_post', 'Abrir publicación'))}"><img src="${esc(src)}" alt="" loading="lazy" onerror="this.closest('.fr-post-media').remove()">${raw.videoUrl ? '<span class="fr-post-vid">VÍDEO</span>' : ''}</a>` : ''}
+                    ${raw.caption ? `<div class="fr-post-cap">${esc(raw.caption)}</div>` : ''}
+                    <div class="fr-post-foot"><span>♥ ${likes}</span><span>💬 ${cms}</span><a class="go" href="${open}">${FT('fr_open_post', 'Abrir publicación')} ›</a></div>
+                </article>`;
+            }
+            function renderFeed() {
+                const box = $('fr-feed'); if (!box) return;
+                const list = feedState.data[feedState.scope];
+                if (list === null) { box.innerHTML = '<div class="fr-skel-post"></div><div class="fr-skel-post"></div>'; return; }
+                if (!list.length) {
+                    box.innerHTML = `<div class="fr-feed-note">${feedState.scope === 'friends' ? FT('fr_feed_none_f', 'Todavía no hay publicaciones de tus amigos.') : FT('fr_feed_none_s', 'Todavía no hay publicaciones de las cuentas que sigues. Sigue cuentas públicas desde Descubrir.')}</div>`;
+                    return;
+                }
+                box.innerHTML = list.map(postCard).join('') + (feedState.next[feedState.scope] ? `<button type="button" class="fr-feed-more" data-act="feed-more">${FT('fr_feed_more', 'Ver más')}</button>` : '');
+            }
+            async function loadFeed(scope, more) {
+                if (feedState.busy) return;
+                feedState.busy = true;
+                try {
+                    if (scope === 'following' && !feedState.followsLoaded) {
+                        feedState.followsLoaded = true;
+                        try { const fl = await getJSON(`${CONFIG.API_BASE_URL}/api/follows/${uid()}`); (fl.following || []).forEach(u => { feedState.people[String(u.id)] = normUser(u); }); } catch (e) { feedState.followsLoaded = false; }
+                    }
+                    const before = more ? feedState.next[scope] : '';
+                    const d = await getJSON(`${CONFIG.API_BASE_URL}/api/publicaciones/following/${uid()}?scope=${scope}&limit=10${before ? '&before=' + encodeURIComponent(before) : ''}`);
+                    const pubs = Array.isArray(d.publications) ? d.publications : [];
+                    feedState.data[scope] = more ? (feedState.data[scope] || []).concat(pubs) : pubs;
+                    feedState.next[scope] = d.next || null;
+                } catch (e) {
+                    if (feedState.data[scope] === null) feedState.data[scope] = [];
+                }
+                feedState.busy = false;
+                if (feedState.scope === scope) renderFeed();
+            }
+            function setFeedScope(scope) {
+                feedState.scope = scope;
+                document.querySelectorAll('.fr-scope-btn').forEach(b => { const on = b.dataset.scope === scope; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+                $('fr-friends-h').hidden = scope !== 'friends';
+                $('friends-list').hidden = scope !== 'friends';
+                renderFeed();
+                if (feedState.data[scope] === null) loadFeed(scope, false);
+            }
+            document.addEventListener('click', (e) => {
+                const sb = e.target.closest && e.target.closest('.fr-scope-btn');
+                if (sb) { setFeedScope(sb.dataset.scope); return; }
+                if (e.target.closest && e.target.closest('[data-act="feed-more"]')) loadFeed(feedState.scope, true);
+            });
+
             function renderAll() { renderBadges(); renderFriends(); renderRequests(); renderDiscover(); }
 
             // ---------- Pestañas ----------
@@ -1348,6 +1443,7 @@
             await loadCore();
             setTab(['friends', 'requests', 'discover'].includes(wantedTab) ? wantedTab : (state.incoming.length ? 'requests' : 'friends'));
             renderAll();
+            setFeedScope('friends');
 
             // Las solicitudes nuevas llegan sin tener que recargar: se consulta cada 20 s mientras la pantalla está visible.
             let refreshBusy = false;

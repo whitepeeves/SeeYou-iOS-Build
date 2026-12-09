@@ -29,6 +29,7 @@
     </style>
     <link rel="stylesheet" href="css/tics.css?v=19">
     <link rel="stylesheet" href="css/tic_viewer.css?v=19">
+    <link rel="stylesheet" href="css/map_v2.css?v=1">
     <script defer src="js/tics_ui.js?v=58"></script>
     <script defer src="js/tic_viewer.js?v=14"></script>
     <script defer src="js/home_header.js?v=1"></script>
@@ -2966,6 +2967,7 @@
     <script src="js/location_manager.js?v=1"></script>
     <script src="js/map_layers_manager.js?v=2"></script>
     <script src="js/map_warmup.js?v=2"></script>
+    <script src="js/map_v2.js?v=1"></script>
     <script src="js/gps_calibrator.js?v=1"></script>
     <script src="js/road_snapper.js?v=2"></script>
     <script src="js/daily_themes.js?v=7"></script>
@@ -3222,38 +3224,56 @@
         </div>
 
         <div id="mapa-section" style="display:none; width:100%; height:100%; position:absolute; inset:0;">
-            <button class="btn-map-type" onclick="navigate('inicio')" title="Volver a Inicio" data-i18n-title="hm_back_home" style="position:absolute; top:18px; left:18px; z-index:1000; background:#fff; border:1px solid #e5e7eb; border-radius:999px; padding:10px 14px; color:#1f2937; box-shadow:0 8px 24px rgba(15,23,42,0.12);">
-                <span class="material-icons-outlined">arrow_back</span>
-            </button>
-            <div class="map-controls">
-                <button type="button" class="btn-map-type" id="map-menu-btn" onclick="toggleMapMenu(event)" title="Opciones del mapa" data-i18n-title="hm_map_options" aria-label="Opciones del mapa" data-i18n-aria-label="hm_map_options" aria-expanded="false">
-                    <span class="material-icons-outlined" id="map-menu-icon">expand_more</span>
-                </button>
-                <div id="map-menu" class="map-menu" hidden>
-                    <button class="btn-map-type" onclick="toggleMapMode()" title="Cambiar Vista" data-i18n-title="hm_change_view">
-                        <span class="material-icons-outlined">layers</span>
-                    </button>
-                    <button class="btn-toggle-photos" id="btn-toggle-photos" onclick="togglePhotosVisibility()" title="Ocultar/Mostrar Fotos" data-i18n-title="hm_toggle_photos">
-                        <span class="material-icons-outlined" id="toggle-photos-icon">visibility</span>
-                    </button>
-                    <div class="mc-item">
-                        <button class="btn-map-type" id="btn-filter-map" onclick="toggleFriendFilter()" title="Ver tics de..." data-i18n-title="hm_filter_tics" aria-expanded="false">
-                            <span class="material-icons-outlined" id="filter-map-icon">group</span>
-                        </button>
-                        <div id="map-friends-panel" class="mc-panel" hidden></div>
+            <div id="main-map" style="width:100%; height:100%; z-index:1;"></div>
+            <div id="mv-shade" aria-hidden="true"></div>
+            <div class="mv-top">
+                <button type="button" class="mv-btn" onclick="navigate('inicio')" title="Volver a Inicio" data-i18n-title="hm_back_home" aria-label="Volver a Inicio" data-i18n-aria-label="hm_back_home"><span class="material-icons-outlined">arrow_back</span></button>
+                <div class="mv-seg" role="group" aria-label="Vista del mapa">
+                    <button type="button" data-view="globe" class="on" aria-pressed="true" data-i18n="mv_view_globe">Globo</button>
+                    <button type="button" data-view="flat" aria-pressed="false" data-i18n="mv_view_flat">Plano</button>
+                    <button type="button" data-view="sat" aria-pressed="false" data-i18n="mv_view_sat">Satélite</button>
+                </div>
+                <span class="mv-spacer" aria-hidden="true"></span>
+            </div>
+            <div class="mv-side">
+                <button type="button" class="mv-btn" id="mv-btn-sheet" title="Capas y filtros" aria-label="Capas y filtros"><span class="material-icons-outlined">layers</span></button>
+                <button type="button" class="mv-btn" id="mv-btn-friends" title="Ver Tics de..." data-i18n-title="hm_filter_tics" aria-label="Filtrar por amigos"><span class="material-icons-outlined">group</span></button>
+                <button type="button" class="mv-btn on" id="mv-btn-conn" title="Conexiones entre Tics" aria-label="Conexiones entre Tics" aria-pressed="true"><span class="material-icons-outlined">timeline</span></button>
+            </div>
+            <button type="button" class="mv-fab" id="mv-locate" title="Centrar en mi ubicación" aria-label="Centrar en mi ubicación"><span class="material-icons-outlined">my_location</span></button>
+            <div class="mv-date" id="mv-date">
+                <div class="mv-date-row">
+                    <button type="button" id="mv-day-prev" aria-label="Día anterior"><span class="material-icons-outlined">chevron_left</span></button>
+                    <button type="button" id="mv-date-label" aria-label="Elegir día"></button>
+                    <button type="button" id="mv-day-next" aria-label="Día siguiente"><span class="material-icons-outlined">chevron_right</span></button>
+                </div>
+                <div class="mv-date-sub"><div class="mv-days" id="mv-days"></div><div id="mv-date-info"></div></div>
+            </div>
+            <div class="mv-card" id="mv-card" hidden></div>
+            <div class="mv-sheet" id="mv-sheet" hidden>
+                <div class="mv-sheet-panel" role="dialog" aria-label="Capas y filtros">
+                    <div class="mv-sheet-handle"></div>
+                    <div class="mv-sheet-head"><h3 data-i18n="mv_sheet_title">Capas y filtros</h3><button type="button" data-sheet-close="1" aria-label="Cerrar"><span class="material-icons-outlined">close</span></button></div>
+                    <div class="mv-lb" data-i18n="mv_sheet_view">Vista</div>
+                    <div class="mv-views">
+                        <button type="button" class="mv-view on" data-view="globe"><i class="g"></i>Globo 3D</button>
+                        <button type="button" class="mv-view" data-view="flat"><i class="f"></i>Plano</button>
+                        <button type="button" class="mv-view" data-view="sat"><i class="s"></i>Satélite</button>
                     </div>
-                    <div class="mc-item">
-                        <button class="btn-map-type" id="btn-color-map" onclick="toggleColorPicker()" title="Color de mi hilo" data-i18n-title="hm_thread_color">
-                            <span class="material-icons-outlined">palette</span>
-                        </button>
-                        <div id="color-picker-popover"></div>
-                    </div>
+                    <div class="mv-lb" data-i18n="mv_sheet_show">Mostrar</div>
+                    <div id="mv-friends"></div>
+                    <div class="mv-lb" data-i18n="mv_sheet_options">Opciones</div>
+                    <button type="button" class="mv-row" id="mv-sw-conn-row"><span data-i18n="mv_opt_conn">Conexiones entre Tics</span><span class="mv-sw on" id="mv-sw-conn"></span></button>
+                    <button type="button" class="mv-row" id="mv-sw-cluster-row"><span data-i18n="mv_opt_cluster">Agrupar Tics cercanos</span><span class="mv-sw on" id="mv-sw-cluster"></span></button>
+                    <button type="button" class="mv-row" id="mv-sw-photos-row"><span data-i18n="mv_opt_photos">Mostrar fotos en el mapa</span><span class="mv-sw on" id="mv-sw-photos"></span></button>
+                    <button type="button" class="mv-row" id="mv-color-row"><span data-i18n="hm_thread_color">Color de mis conexiones</span><span class="material-icons-outlined" style="color:#667085">palette</span></button>
+                    <div id="color-picker-popover"></div>
                     <button id="map-tour-button" class="map-tour-button" onclick="startMapTour()" title="Recorrer mis Tics por el mapa" data-i18n-title="hm_map_tour" aria-label="Recorrer mis Tics por el mapa" data-i18n-aria-label="hm_map_tour" style="display:none;">
-                        <span class="material-icons-outlined" id="map-tour-button-icon">play_arrow</span>
+                        <span class="material-icons-outlined" id="map-tour-button-icon">play_arrow</span><span data-i18n="hm_map_tour">Recorrer mis Tics por el mapa</span>
                     </button>
                 </div>
             </div>
-            <div id="main-map" style="width:100%; height:100%; z-index:1;"></div>
+            <div class="mv-toast" id="mv-toast" role="status" aria-live="polite"></div>
             <div id="map-photo-details">
                 <button onclick="closeMapPhotoDetails()" aria-label="Cerrar" data-i18n-aria-label="tic_close" style="float:right; border:0; background:none; font-size:20px; cursor:pointer; color:#667085;">&times;</button>
                 <strong id="map-photo-details-title">Tic</strong>
@@ -11149,6 +11169,7 @@
             }
 
             // Los mapas Cesium siguen pintando a 60 fps aunque su seccion este oculta (bateria/GPU): se pausan.
+            try { if (window.SeeYouMap) SeeYouMap.onSection(section); } catch (e) { }
             try {
                 if (typeof map !== 'undefined' && map) map.useDefaultRenderLoop = (section === 'actividades-map');
                 if (typeof dayCesiumMap !== 'undefined' && dayCesiumMap) dayCesiumMap.useDefaultRenderLoop = (section === 'actividades');
@@ -11228,32 +11249,12 @@
                     map.scene.screenSpaceCameraController.inertiaSpin = 0.8;
                     map.camera.percentageChanged = 0.01;
 
-                    map.camera.changed.addEventListener(() => {
-                        if (!map.camera || !map.camera.positionCartographic) return;
-                        const height = map.camera.positionCartographic.height;
-                        const threshold = 15000;
-                        if (!isSatelliteMode) {
-                            if (height < threshold) {
-                                map.scene.screenSpaceCameraController.enableTilt = false;
-                            } else {
-                                map.scene.screenSpaceCameraController.enableTilt = true;
-                            }
-                        }
-                    });
-
                     map.scene.globe.show = true;
                     map.camera.setView({
                         destination: Cesium.Cartesian3.fromDegrees(-3.7038, 40.4168, 18000000)
                     });
 
-                    const handler = new Cesium.ScreenSpaceEventHandler(map.scene.canvas);
-                    handler.setInputAction((click) => {
-                        const picked = map.scene.pick(click.position);
-                        if (Cesium.defined(picked) && picked.id && picked.id.properties) {
-                            const phot = picked.id.properties.photoData.getValue();
-                            openMapTic(phot);
-                        }
-                    }, Cesium.ScreenSpaceEventType.LEFT_CLICK);
+                    if (window.SeeYouMap) SeeYouMap.setup(map);
                 }
                 if (map) { try { map.resize(); map.render(); } catch (e) { } }
                 window.feedPhotos = window.ticPhotos || window.feedPhotos || [];
@@ -11276,154 +11277,10 @@
             renderMapMarkers();
         }
 
-        let mapMarkerGen = 0;
+        // El dibujado de marcadores, agrupacion, conexiones por dia y seleccion vive en js/map_v2.js.
         function renderMapMarkers() {
             if (!map) return;
-            // Las imagenes de los marcadores cargan de forma asincrona: si se vuelve a pintar antes de que terminen, las antiguas ya no deben anadirse (duplicados).
-            const markerGen = ++mapMarkerGen;
-            const photos = window.feedPhotos || window.ticPhotos || [];
-            map.entities.removeAll();
-            const currentUserId = localStorage.getItem('current_user_id');
-            const threadColor = localStorage.getItem('thread_color') || '#00A3FF';
-
-            // 1. Filtrar y ordenar fotos con ubicación
-            let validPhotos = photos
-                .filter(p => !p.hidden && !p.isHidden)
-                .filter(p => p.location && Number.isFinite(p.location.lat) && Number.isFinite(p.location.lng));
-
-            // Filtro de solo mis hilos
-            if (mapOnlyMe) {
-                validPhotos = validPhotos.filter(p => window.isOwnUserId(p.userId));
-            } else if (mapHiddenUsers.size) {
-                validPhotos = validPhotos.filter(p => !mapHiddenUsers.has(mapUserKey(p)));
-            }
-
-            validPhotos.sort((a, b) => (a.date ? new Date(a.date) : 0) - (b.date ? new Date(b.date) : 0));
-
-            // 2. Agrupar por userId para hilos individuales
-            const userThreads = {};
-            validPhotos.forEach(phot => {
-                if (!userThreads[phot.userId]) userThreads[phot.userId] = [];
-                userThreads[phot.userId].push(phot);
-            });
-
-            // 3. Dibujar hilos (Polylines)
-            Object.keys(userThreads).forEach(uId => {
-                const thread = userThreads[uId];
-                if (thread.length > 1) {
-                    // Color del hilo: si es el usuario actual, usar su color. Si no, blanco.
-                    const isMe = window.isOwnUserId(uId);
-                    const baseColor = isMe ? Cesium.Color.fromCssColorString(threadColor) : Cesium.Color.WHITE;
-                    const cColor = baseColor.withAlpha(1);
-                    const cWidth = isMe ? 5 : 3.5;
-                    const edgeWidth = cWidth + 2.5;   // borde fino y nitido (sin resplandor) para que el hilo se lea sobre mapa y satelite
-
-                    for (let i = 0; i < thread.length - 1; i++) {
-                        const p1 = thread[i].location;
-                        const p2 = thread[i+1].location;
-                        const positions = [p1.lng, p1.lat, p2.lng, p2.lat];
-                        // Borde oscuro fino bajo el hilo: contorno limpio, sin halo difuminado
-                        map.entities.add({
-                            polyline: {
-                                positions: Cesium.Cartesian3.fromDegreesArray(positions),
-                                width: edgeWidth,
-                                material: Cesium.Color.BLACK.withAlpha(0.38),
-                                arcType: Cesium.ArcType.GEODESIC
-                            }
-                        });
-                        map.entities.add({
-                            polyline: {
-                                positions: Cesium.Cartesian3.fromDegreesArray(positions),
-                                width: cWidth,
-                                material: new Cesium.PolylineArrowMaterialProperty(cColor),
-                                arcType: Cesium.ArcType.GEODESIC
-                            }
-                        });
-
-                    }
-                }
-            });
-
-            // 4. Dibujar marcadores (Billboards) sólo si no están ocultos
-            if (!hidePhotosOnMap) {
-                // Maximo 300 marcadores (los mas recientes): cargar cientos de fotos a la vez satura el movil.
-                validPhotos.slice(-120).forEach(phot => {
-                    const canvas = document.createElement('canvas');
-                    // Lienzo a 3x (360px) y se dibuja escalado: el marcador se ve a 54px, asi queda nitido en pantallas retina.
-                    const MK_SCALE = 2;
-                    canvas.width = 120 * MK_SCALE;
-                    canvas.height = 120 * MK_SCALE;
-                    const ctx = canvas.getContext('2d');
-                    ctx.scale(MK_SCALE, MK_SCALE);
-                    ctx.imageSmoothingEnabled = true;
-                    ctx.imageSmoothingQuality = 'high';
-
-                    const isMe = window.isOwnUserId(phot.userId);
-                    const borderColor = isMe ? threadColor : "white";
-                    // Marcador: disco blanco con sombra, aro del color del hilo si es tuyo, foto redonda dentro
-                    const paintMarker = (photoImg) => {
-                        // Tic en el mapa: foto cuadrada redondeada con marco blanco (del color del hilo si es tuyo) y una colita que señala el sitio
-                        ctx.clearRect(0, 0, 120, 120);
-                        const rr = (x, y, w, h, r) => { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); };
-                        ctx.save();
-                        ctx.shadowColor = 'rgba(0,0,0,.4)'; ctx.shadowBlur = 9; ctx.shadowOffsetY = 3;
-                        rr(10, 6, 100, 100, 24); ctx.fillStyle = '#fff'; ctx.fill();
-                        ctx.beginPath(); ctx.moveTo(46, 100); ctx.lineTo(60, 116); ctx.lineTo(74, 100); ctx.closePath(); ctx.fill();
-                        ctx.restore();
-                        let pad = 6;
-                        if (isMe) {
-                            rr(10, 6, 100, 100, 24); ctx.fillStyle = borderColor; ctx.fill();
-                            ctx.beginPath(); ctx.moveTo(46, 100); ctx.lineTo(60, 116); ctx.lineTo(74, 100); ctx.closePath(); ctx.fill();
-                            pad = 11;
-                        }
-                        ctx.save();
-                        rr(10 + pad, 6 + pad, 100 - pad * 2, 100 - pad * 2, 24 - pad * 0.6); ctx.clip();
-                        if (photoImg) {
-                            const iw = photoImg.naturalWidth || photoImg.width, ih = photoImg.naturalHeight || photoImg.height;
-                            const sz = Math.min(iw, ih) || 1;
-                            ctx.drawImage(photoImg, (iw - sz) / 2, (ih - sz) / 2, sz, sz, 10 + pad, 6 + pad, 100 - pad * 2, 100 - pad * 2);
-                        } else { ctx.fillStyle = '#1B3A5C'; ctx.fillRect(0, 0, 120, 120); }
-                        ctx.restore();
-                    };
-                    const img = new Image();
-                    img.crossOrigin = "anonymous";
-                    const imageCandidates = [phot.imgUrl, phot.originalImageUrl].filter((url, index, list) => url && list.indexOf(url) === index);
-                    let imageCandidateIndex = 0;
-                    const drawMarker = () => {
-                        if (!map || markerGen !== mapMarkerGen) return;
-                        paintMarker(img);
-
-                        const marker = map.entities.add({
-                            position: Cesium.Cartesian3.fromDegrees(phot.location.lng, phot.location.lat),
-                            billboard: {
-                                image: canvas,
-                                width: 54,
-                                height: 54,
-                                verticalOrigin: Cesium.VerticalOrigin.BOTTOM,
-                                disableDepthTestDistance: Number.POSITIVE_INFINITY
-                            },
-                            properties: { photoData: phot }
-                        });
-                        marker.billboard.image = canvas;
-                    };
-                    img.onload = drawMarker;
-                    img.onerror = () => {
-                        imageCandidateIndex += 1;
-                        if (imageCandidateIndex < imageCandidates.length) { img.src = imageCandidates[imageCandidateIndex]; return; }
-                        // Ninguna imagen cargó: marcador de respaldo para que el tic siga apareciendo en el mapa
-                        try {
-                            if (!map || markerGen !== mapMarkerGen) return;
-                            paintMarker(null);
-                            map.entities.add({
-                                position: Cesium.Cartesian3.fromDegrees(phot.location.lng, phot.location.lat),
-                                billboard: { image: canvas, width: 54, height: 54, verticalOrigin: Cesium.VerticalOrigin.BOTTOM, disableDepthTestDistance: Number.POSITIVE_INFINITY },
-                                properties: { photoData: phot }
-                            });
-                        } catch (e) { }
-                    };
-                    if (imageCandidates.length) img.src = imageCandidates[0];
-                });
-            }
+            if (window.SeeYouMap) SeeYouMap.render();
         }
 
         // Al pinchar un Tic en el mapa (o al llegar a una parada del recorrido) se abre el Tic de
