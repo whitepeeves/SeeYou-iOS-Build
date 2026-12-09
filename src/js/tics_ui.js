@@ -728,12 +728,28 @@
             var ratio = 0.75;
             if (vid && vid.videoWidth && vid.videoHeight) ratio = vid.videoWidth / vid.videoHeight;
             else if (img && img.naturalWidth && img.naturalHeight) ratio = img.naturalWidth / img.naturalHeight;
-            var photoWant = slide.clientWidth / Math.max(.3, ratio);
-            var minP = typing ? 150 : 220;
-            var panelH = Math.max(minP, avail - Math.min(photoWant, avail - minP));
-            if (typing) panelH = Math.min(panelH, 300, avail * 0.6);
+            ratio = Math.max(.3, Math.min(3, ratio));
+            var gap = 10, minList = typing ? 150 : 200;
+            // Alto que quiere el Tic: su alto natural a ancho completo, pero sin comerse los comentarios.
+            var photoWant = slide.clientWidth / ratio;
+            var share = typing ? 0.34 : 0.52;
+            var photoH = Math.min(photoWant, Math.max(120, avail * share));
+            photoH = Math.min(photoH, avail - minList - gap);
+            if (photoH < 90) photoH = Math.max(0, Math.min(photoWant, avail * 0.3));
+            var panelH = avail - photoH - gap;
+            if (typing) panelH = Math.min(panelH, 340);
+            // Caja del Tic con la proporcion EXACTA del original (no la del fondo difuminado)
+            var boxH = Math.min(photoH, avail - panelH - gap);
+            var boxW = boxH * ratio;
+            if (boxW > slide.clientWidth) { boxW = slide.clientWidth; boxH = boxW / ratio; }
             panel.style.height = Math.round(panelH) + 'px';
             slide.style.setProperty('--cm-bottom', Math.round(navH + panelH + inset) + 'px');
+            slide.style.setProperty('--cm-w', Math.round(boxW) + 'px');
+            slide.style.setProperty('--cm-h', Math.round(boxH) + 'px');
+            if (vid && !vid._cmL) {
+                vid._cmL = true;
+                vid.addEventListener('loadedmetadata', function () { layoutCommentsPanel(panel); }, { once: true });
+            }
             if (img && !img.complete && !img._cmL) {
                 img._cmL = true;
                 img.addEventListener('load', function () { layoutCommentsPanel(panel); }, { once: true });

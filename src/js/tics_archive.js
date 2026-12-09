@@ -162,18 +162,55 @@
             '</div>';
     }
 
+    // Pide al servidor la pagina siguiente (anterior al Tic mas antiguo que ya se ve) y la anade a la misma cuadricula.
+    function loadMoreRecent(btn) {
+        var st = recentState;
+        if (!st.listEl || !st.opts || st.loadingMore) return;
+        st.loadingMore = true;
+        var oldest = '', oldestMs = null;
+        var all = global.publicationPhotos || [];
+        st.ids.forEach(function (id) {
+            var raw = all.find(function (p) { return String(p.id) === String(id); });
+            if (!raw) return;
+            var v = raw.createdAt || raw.created_at || (raw.date instanceof Date ? raw.date.toISOString() : raw.date) || '';
+            var ms = new Date(v).getTime();
+            if (isFinite(ms) && (oldestMs === null || ms < oldestMs)) { oldestMs = ms; oldest = v; }
+        });
+        var label = btn ? btn.textContent : '';
+        if (btn) { btn.disabled = true; btn.textContent = tr('ta_loading', 'Cargando...'); }
+        var opts = st.opts;
+        var url = (opts.apiBase || apiBase()) + '/api/publicaciones/usuario/' + encodeURIComponent(opts.userId) +
+            '?viewerId=' + encodeURIComponent(opts.viewerId || '') + '&limit=' + (RECENT_PAGE + 1) + '&before=' + encodeURIComponent(oldest);
+        return authFetch(url).then(function (data) {
+            var list = Array.isArray(data) ? data : [];
+            list.sort(function (a, b) { return new Date(b.createdAt || b.created_at || b.date || 0) - new Date(a.createdAt || a.created_at || a.date || 0); });
+            var hasMore = list.length > RECENT_PAGE;
+            var page = list.slice(0, RECENT_PAGE);
+            if (opts.register) opts.register(page);
+            var seen = {}; st.ids.forEach(function (id) { seen[String(id)] = 1; });
+            page.forEach(function (x) { if (!seen[String(x.id)]) { st.ids.push(x.id); } });
+            st.hasMoreServer = hasMore;
+            st.visible = st.ids.length;
+            renderRecentFromIds();
+        }).catch(function () {
+            if (btn) { btn.disabled = false; btn.textContent = label; }
+        }).then(function () { st.loadingMore = false; });
+    }
+
     function bindRecentClicks(listEl) {
         if (listEl.__tarcBound) return;
         listEl.__tarcBound = true;
         listEl.addEventListener('click', function (e) {
             var moreBtn = e.target.closest('[data-more-recent]');
             if (moreBtn) {
+                // «Cargar más Tics» SOLO añade Tics a esta misma cuadrícula: nunca abre el archivo por fecha o lugar.
                 var st = recentState;
+                if (st.loadingMore) return;
                 if (st.visible < st.ids.length) {
-                    st.visible = st.ids.length;
+                    st.visible = Math.min(st.ids.length, st.visible + RECENT_PAGE);
                     renderRecentFromIds();
-                } else if (st.hasMoreServer && st.opts && st.opts.openArchive) {
-                    st.opts.openArchive();
+                } else if (st.hasMoreServer) {
+                    loadMoreRecent(moreBtn);
                 }
                 return;
             }
