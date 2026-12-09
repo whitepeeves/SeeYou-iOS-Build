@@ -54,3 +54,35 @@
         setTimeout(function () { h.classList.remove('sy-in-l', 'sy-in-r'); }, 800);
     } catch (e) { }
 })();
+
+/* Peticiones GET iguales y simultaneas (por ejemplo /api/users/<yo> pedido 4 veces al arrancar Inicio) se resuelven con UNA sola
+   llamada al servidor: cada quien recibe su propia copia de la respuesta. Solo mientras la peticion esta en curso (no guarda nada
+   despues), asi que nunca sirve datos viejos. Se ignoran las peticiones con cancelacion, flujos y cabeceras distintas. */
+(function () {
+    'use strict';
+    try {
+        if (window.__seeFetchCoalesce || typeof window.fetch !== 'function') return;
+        window.__seeFetchCoalesce = true;
+        var orig = window.fetch, inflight = {};
+        window.fetch = function (input, init) {
+            try {
+                var method = String((init && init.method) || (input && input.method) || 'GET').toUpperCase();
+                var url = typeof input === 'string' ? input : (input && input.url) || '';
+                if (method !== 'GET' || !url || (init && (init.signal || init.cache || init.body))) return orig.apply(this, arguments);
+                if (input && typeof input === 'object' && input.signal) return orig.apply(this, arguments);
+                if (url.indexOf('/api/') === -1 || /stream|sse|events|socket|poll/i.test(url)) return orig.apply(this, arguments);
+                var hdr = '';
+                try { hdr = JSON.stringify((init && init.headers) || ''); } catch (e) { hdr = ''; }
+                var key = url + '|' + hdr;
+                var p = inflight[key];
+                if (!p) {
+                    p = orig.apply(this, arguments);
+                    inflight[key] = p;
+                    var clear = function () { if (inflight[key] === p) delete inflight[key]; };
+                    p.then(clear, clear);
+                }
+                return p.then(function (r) { return r.clone(); });
+            } catch (e) { return orig.apply(this, arguments); }
+        };
+    } catch (e) { }
+})();

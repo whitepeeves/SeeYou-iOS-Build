@@ -972,6 +972,16 @@
             fr.readAsDataURL(file);
         });
     }
+    // Editor de stickers (recorte, texto, deshacer…): se carga solo al usarlo. Devuelve el data URL, o null si se cancela.
+    function editSticker(file) {
+        return new Promise(function (resolve, reject) {
+            function go() { window.StickerEditor.edit(file).then(resolve, reject); }
+            if (window.StickerEditor) return go();
+            var sc = document.createElement('script'); sc.src = 'js/sticker_editor.js?v=1';
+            sc.onload = go; sc.onerror = function () { reject(new Error('editor')); };
+            document.head.appendChild(sc);
+        }).catch(function () { return fileToStickerData(file); });
+    }
     function pickAndUploadSticker(card) {
         var fi = document.createElement('input');
         fi.type = 'file'; fi.accept = 'image/*';
@@ -981,9 +991,11 @@
             var f = fi.files && fi.files[0];
             if (fi.parentNode) fi.parentNode.removeChild(fi);
             if (!f) return;
-            fileToStickerData(f).then(function (data) {
+            editSticker(f).then(function (data) {
+                if (!data) return null;
                 return apiCall('POST', '/api/stickers', { image: data });
             }).then(function (r) {
+                if (!r) return;
                 if (!r.ok) { toastMsg((r.data && r.data.message) || CONFIG.translate('tic_sticker_upload_failed', 'No se pudo subir el sticker')); return; }
                 stickerTab = 'fav';
                 renderStickerTray(card);

@@ -15,7 +15,8 @@
     var capsDS, markerDS = null, connDS = null, meDS = null;
     var view = 'globe';
     var connectionsOn = true;
-    var clusterOn = true;
+    var clusterOn = false;        // apagada por defecto: se activa con el botón
+    var PREFS_KEY = 'seeyou_map_prefs_v1';
     var day = null;               // 'YYYY-MM-DD' o null (todos los días)
     var selectedId = null;
     var entIndex = {};            // id del Tic -> entidad
@@ -53,6 +54,47 @@
     }
     function when(p) { var d = new Date(p.date || p.photoDate || p.createdAt || 0); return isNaN(d.getTime()) ? null : d; }
     function dayKey(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+    // ───────── preferencias guardadas en el dispositivo (por cuenta) ─────────
+    // Solo se guardan ajustes (agrupar, filtros por id de persona, vista). Nunca Tics ni datos de otros.
+    function prefsKey() { try { return PREFS_KEY + ':' + (localStorage.getItem('current_user_id') || localStorage.getItem('current_user') || 'anon'); } catch (e) { return PREFS_KEY + ':anon'; } }
+    function savePrefs() {
+        try {
+            localStorage.setItem(prefsKey(), JSON.stringify({
+                cluster: !!clusterOn, onlyMe: !!mapOnlyMe,
+                hidden: Array.from(mapHiddenUsers).slice(0, 200), view: view
+            }));
+        } catch (e) { }
+    }
+    var prefsLoaded = false;
+    function loadPrefs() {
+        if (prefsLoaded) return; prefsLoaded = true;
+        try {
+            var raw = localStorage.getItem(prefsKey()); if (!raw) return;
+            var o = JSON.parse(raw); if (!o || typeof o !== 'object') return;
+            clusterOn = o.cluster === true;
+            mapOnlyMe = o.onlyMe === true;
+            mapHiddenUsers.clear();
+            (Array.isArray(o.hidden) ? o.hidden : []).forEach(function (k) { if (typeof k === 'string' && k.length < 80) mapHiddenUsers.add(k); });
+            if (o.view === 'flat' || o.view === 'sat') pendingView = o.view;
+        } catch (e) { }
+    }
+    // Quita de los filtros a quien ya no aparece entre los Tics permitidos (dejó de seguirte, amistad eliminada…)
+    function pruneFilters(allowedKeys) {
+        var changed = false;
+        Array.from(mapHiddenUsers).forEach(function (k) { if (k !== 'me' && !allowedKeys.has(k)) { mapHiddenUsers.delete(k); changed = true; } });
+        if (changed) savePrefs();
+    }
+    function syncFilterUI() {
+        var btn = $('mv-btn-friends'); if (btn) btn.classList.toggle('on', !!(mapOnlyMe || mapHiddenUsers.size > 0));
+        var cb = $('mv-btn-cluster'); if (cb) { cb.classList.toggle('on', clusterOn); cb.setAttribute('aria-pressed', String(clusterOn)); }
+    }
+    function setCluster(on) {
+        clusterOn = !!on;
+        if (markerDS) markerDS.clustering.enabled = clusterOn && !(day && connectionsOn);
+        savePrefs(); syncFilterUI(); renderDateUI();
+        toast(clusterOn ? T('mv_cluster_on', 'Tics cercanos agrupados') : T('mv_cluster_off', 'Agrupación desactivada'));
+    }
+
     function filteredPhotos() {
         var src = window.feedPhotos || window.ticPhotos || [];
         var out = src.filter(function (p) { return p && !p.hidden && !p.isHidden && loc(p) && (p.imgUrl || p.originalImageUrl); });
@@ -136,6 +178,7 @@
     function setup(viewer) {
         if (ready || !viewer || typeof Cesium === 'undefined') return;
         V = viewer; ready = true;
+        loadPrefs();
         var scene = V.scene, globe = scene.globe;
 
         // Aspecto: fondo claro y limpio (nada de espacio negro ni partículas), atmósfera suave
@@ -183,7 +226,7 @@
         meDS = new Cesium.CustomDataSource('yo');
         V.dataSources.add(connDS); V.dataSources.add(markerDS); V.dataSources.add(meDS);
         var cl = markerDS.clustering;
-        cl.enabled = true; cl.pixelRange = 46; cl.minimumClusterSize = 3;
+        cl.enabled = clusterOn; cl.pixelRange = 54; cl.minimumClusterSize = 2;
         cl.clusterBillboards = true; cl.clusterLabels = false; cl.clusterPoints = false;
         cl.clusterEvent.addEventListener(function (items, cluster) {
             cluster.label.show = false; cluster.point.show = false;
@@ -654,12 +697,15 @@
             users.get(k).n++;
         });
         var list = Array.from(users.values()).sort(function (a, b) { return a.key === 'me' ? -1 : b.key === 'me' ? 1 : b.n - a.n; });
+        if (list.length) pruneFilters(new Set(list.map(function (u) { return u.key; })));
+        var noneOn = !mapOnlyMe && list.length > 0 && list.every(function (u) { return mapHiddenUsers.has(u.key); });
         var onlyFriends = !mapOnlyMe && mapHiddenUsers.size === 1 && mapHiddenUsers.has('me');
         var allOn = !mapOnlyMe && mapHiddenUsers.size === 0;
         var html = '<div class="mm-quick">' +
             '<button type="button" class="mm-chip' + (allOn ? ' on' : '') + '" data-mf="all">' + esc(T('mv_all', 'Todos')) + '</button>' +
             '<button type="button" class="mm-chip' + (mapOnlyMe ? ' on' : '') + '" data-mf="me">' + esc(T('mv_my_tics', 'Mis Tics')) + '</button>' +
-            '<button type="button" class="mm-chip' + (onlyFriends ? ' on' : '') + '" data-mf="friends">' + esc(T('mv_friends', 'Amigos')) + '</button></div>';
+            '<button type="button" class="mm-chip' + (onlyFriends ? ' on' : '') + '" data-mf="friends">' + esc(T('mv_friends', 'Amigos')) + '</button>' +
+            '<button type="button" class="mm-chip' + (noneOn ? ' on' : '') + '" data-mf="none">' + esc(T('mv_none', 'Ninguno')) + '</button></div>';
         if (!list.length) html += '<div class="mm-empty">' + esc(T('hm_m_no_tics_loc', 'Aún no hay tics con ubicación para filtrar.')) + '</div>';
         else html += '<div class="mm-list">' + list.map(function (u) {
             var on = !mapOnlyMe ? !mapHiddenUsers.has(u.key) : u.key === 'me';
@@ -676,6 +722,7 @@
             var m = chip.getAttribute('data-mf');
             mapHiddenUsers.clear(); mapOnlyMe = (m === 'me');
             if (m === 'friends') mapHiddenUsers.add('me');
+            if (m === 'none') document.querySelectorAll('#mv-friends [data-mu]').forEach(function (b) { mapHiddenUsers.add(b.getAttribute('data-mu')); });
         } else {
             var k = row.getAttribute('data-mu');
             if (mapOnlyMe) {
@@ -683,8 +730,9 @@
                 document.querySelectorAll('#mv-friends [data-mu]').forEach(function (b) { var kk = b.getAttribute('data-mu'); if (kk !== 'me' && kk !== k) mapHiddenUsers.add(kk); });
             } else if (mapHiddenUsers.has(k)) mapHiddenUsers.delete(k); else mapHiddenUsers.add(k);
         }
-        var btn = $('mv-btn-friends'); if (btn) btn.classList.toggle('on', mapOnlyMe || mapHiddenUsers.size > 0);
+        savePrefs(); syncFilterUI();
         render();
+        renderFriends();
     }
 
     // ───────── modos de visualización ─────────
@@ -723,6 +771,7 @@
         else { if (scene.mode !== Cesium.SceneMode.SCENE3D) scene.morphTo3D(0.9); }
         applyBase(); markView(); onCameraMove();
         try { localStorage.setItem('seeyou_map_view', mode); } catch (e) { }
+        savePrefs();
         setTimeout(function () { updateOcclusion(); scheduleShade(); }, 1000);
     }
     function markView() {
@@ -863,6 +912,7 @@
         if (uiBound) return; uiBound = true;
         var sec = $('mapa-section'); if (!sec) return;
         bindSheetDrag();
+        loadPrefs(); syncFilterUI();
         sec.addEventListener('click', function (e) {
             var t = e.target;
             var vb = t.closest('[data-view]'); if (vb) { setView(vb.getAttribute('data-view')); return; }
@@ -878,7 +928,7 @@
             var dayBtn = t.closest('.mv-day'); if (dayBtn) { selectDay(dayBtn.getAttribute('data-day') || null); return; }
             if (t.closest('[data-sheet-close]')) { closeSheet(); return; }
             if (t.closest('#mv-sw-conn-row')) { toggleConnections(); return; }
-            if (t.closest('#mv-sw-cluster-row')) { clusterOn = !clusterOn; markerDS.clustering.enabled = clusterOn && !(day && connectionsOn); renderDateUI(); return; }
+            if (t.closest('#mv-sw-cluster-row') || t.closest('#mv-btn-cluster')) { setCluster(!clusterOn); return; }
             if (t.closest('#mv-sw-photos-row')) { try { togglePhotosVisibility(); } catch (er) { } renderDateUI(); return; }
             if (t.closest('#mv-color-row')) { var pop = $('color-picker-popover'); if (pop) pop.classList.toggle('open'); return; }
             var card = t.closest('#mv-card');

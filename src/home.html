@@ -3,7 +3,7 @@
 
 <head>
     <script src="js/native_geo.js?v=1"></script>
-    <script src="js/page_slide.js?v=3"></script>
+    <script src="js/page_slide.js?v=4"></script>
     <script src="js/perf_probe.js?v=1"></script>
     <script src="js/analytics.js?v=1"></script>
     <meta charset="UTF-8">
@@ -30,8 +30,8 @@
     </style>
     <link rel="stylesheet" href="css/tics.css?v=19">
     <link rel="stylesheet" href="css/tic_viewer.css?v=21">
-    <link rel="stylesheet" href="css/map_v2.css?v=2">
-    <script defer src="js/tics_ui.js?v=59"></script>
+    <link rel="stylesheet" href="css/map_v2.css?v=3">
+    <script defer src="js/tics_ui.js?v=60"></script>
     <script defer src="js/tic_viewer.js?v=14"></script>
     <script defer src="js/home_header.js?v=1"></script>
     <script defer src="js/onboarding_tutorial.js?v=4"></script>
@@ -587,8 +587,10 @@
             } catch (e) { }
             return false;
         };
-        // Cesium (mapa 3D): en la APK se carga desde los archivos empaquetados (vendor/cesium),
-        // sin descargar ~10 MB de cesium.com en cada arranque. Si esa carpeta no existe se usa el CDN.
+        // Cesium (mapa 3D): pesa varios MB y se analiza en el hilo principal. Antes se cargaba en CADA visita a Inicio,
+        // aunque no se abriera el mapa, y eso frenaba el cambio de pestaña. Ahora se carga solo la primera vez que hace falta
+        // (mapa, selector de ubicación o mapa del día) con window.ensureCesium().
+        // En la APK se carga desde los archivos empaquetados (vendor/cesium); si esa carpeta no existe se usa el CDN.
         (function () {
             var CDN = 'https://cesium.com/downloads/cesiumjs/releases/1.115/Build/Cesium/';
             var forceCdn = false;
@@ -597,14 +599,27 @@
             var local = isNative && !forceCdn;
             var base = local ? new URL('vendor/cesium/', location.href).href : CDN;
             window.CESIUM_BASE_URL = base;
-            window.__seeyouCesiumFallback = function () {
-                if (!local) return;
-                try { sessionStorage.setItem('seeyou_cesium_cdn', '1'); } catch (e) { return; }
-                location.reload();
+            var pending = null;
+            function addScript(src) {
+                return new Promise(function (resolve, reject) {
+                    var sc = document.createElement('script'); sc.src = src; sc.async = false;
+                    sc.onload = function () { resolve(); }; sc.onerror = function () { reject(new Error('load ' + src)); };
+                    document.head.appendChild(sc);
+                });
+            }
+            window.ensureCesium = function () {
+                if (typeof Cesium !== 'undefined') return Promise.resolve();
+                if (pending) return pending;
+                var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = base + 'Widgets/widgets.css'; document.head.appendChild(css);
+                pending = addScript(base + 'Cesium.js').then(function () {
+                    return isNative ? addScript('js/cesium_native_patch.js?v=1') : null;
+                }).catch(function (err) {
+                    pending = null;
+                    if (local) { try { sessionStorage.setItem('seeyou_cesium_cdn', '1'); } catch (e) { } location.reload(); }
+                    throw err;
+                });
+                return pending;
             };
-            document.write('<link rel="stylesheet" href="' + base + 'Widgets/widgets.css">');
-            document.write('<script defer src="' + base + 'Cesium.js" onerror="window.__seeyouCesiumFallback()"><\/script>');
-            if (isNative) document.write('<script defer src="js/cesium_native_patch.js?v=1"><\/script>');
         })();
     </script>
     <script defer src="https://cdn.jsdelivr.net/npm/exifr@7.1.3/dist/full.umd.js"></script>
@@ -2968,7 +2983,7 @@
     <script src="js/location_manager.js?v=1"></script>
     <script src="js/map_layers_manager.js?v=2"></script>
     <script src="js/map_warmup.js?v=2"></script>
-    <script src="js/map_v2.js?v=2"></script>
+    <script src="js/map_v2.js?v=3"></script>
     <script src="js/gps_calibrator.js?v=1"></script>
     <script src="js/road_snapper.js?v=2"></script>
     <script src="js/daily_themes.js?v=7"></script>
@@ -3239,6 +3254,7 @@
             <div class="mv-side">
                 <button type="button" class="mv-btn" id="mv-btn-sheet" title="Capas y filtros" aria-label="Capas y filtros"><span class="material-icons-outlined">layers</span></button>
                 <button type="button" class="mv-btn" id="mv-btn-friends" title="Ver Tics de..." data-i18n-title="hm_filter_tics" aria-label="Filtrar por amigos"><span class="material-icons-outlined">group</span></button>
+                <button type="button" class="mv-btn" id="mv-btn-cluster" title="Agrupar Tics cercanos" aria-label="Agrupar Tics cercanos" aria-pressed="false"><span class="material-icons-outlined">bubble_chart</span></button>
                 <button type="button" class="mv-btn on" id="mv-btn-conn" title="Conexiones entre Tics" aria-label="Conexiones entre Tics" aria-pressed="true"><span class="material-icons-outlined">timeline</span></button>
             </div>
             <button type="button" class="mv-fab" id="mv-locate" title="Centrar en mi ubicación" aria-label="Centrar en mi ubicación"><span class="material-icons-outlined">my_location</span></button>
@@ -3265,7 +3281,7 @@
                     <div id="mv-friends"></div>
                     <div class="mv-lb" data-i18n="mv_sheet_options">Opciones</div>
                     <button type="button" class="mv-row" id="mv-sw-conn-row"><span data-i18n="mv_opt_conn">Conexiones entre Tics</span><span class="mv-sw on" id="mv-sw-conn"></span></button>
-                    <button type="button" class="mv-row" id="mv-sw-cluster-row"><span data-i18n="mv_opt_cluster">Agrupar Tics cercanos</span><span class="mv-sw on" id="mv-sw-cluster"></span></button>
+                    <button type="button" class="mv-row" id="mv-sw-cluster-row"><span data-i18n="mv_opt_cluster">Agrupar Tics cercanos</span><span class="mv-sw" id="mv-sw-cluster"></span></button>
                     <button type="button" class="mv-row" id="mv-sw-photos-row"><span data-i18n="mv_opt_photos">Mostrar fotos en el mapa</span><span class="mv-sw on" id="mv-sw-photos"></span></button>
                     <button type="button" class="mv-row" id="mv-color-row"><span data-i18n="hm_thread_color">Color de mis conexiones</span><span class="material-icons-outlined" style="color:#667085">palette</span></button>
                     <div id="color-picker-popover"></div>
@@ -8831,6 +8847,7 @@
         let pickerMapLayers = null;
 
         function openMapPicker() {
+            if (typeof Cesium === 'undefined') { ensureCesium().then(openMapPicker).catch(() => { }); return; }
             const pickerModal = document.getElementById('map-picker-modal');
             pickerModal.style.display = 'flex';
             pickerModal.style.animation = 'none';
@@ -10915,6 +10932,7 @@
         }
 
         function initDayMap() {
+            if (typeof Cesium === 'undefined') { ensureCesium().then(initDayMap).catch(() => { }); return; }
             dayMapAutoFit = true;
             const container = document.getElementById('day-map-cesium');
             if (!container) return;
@@ -11198,7 +11216,10 @@
             } else if (section === 'actividades-map') {
                 const mapaSection = document.getElementById('mapa-section');
                 if (mapaSection) mapaSection.style.display = 'block';
-                if (!map) {
+                if (!map && typeof Cesium === 'undefined') {
+                    // Primera vez que se abre el mapa: se carga la librería y se vuelve a entrar
+                    ensureCesium().then(() => { const ms = document.getElementById('mapa-section'); if (!map && ms && ms.style.display === 'block') navigate('actividades-map'); }).catch(() => { });
+                } else if (!map) {
                     Cesium.Ion.defaultAccessToken = null;
                     tuneCesiumRuntime();
 
