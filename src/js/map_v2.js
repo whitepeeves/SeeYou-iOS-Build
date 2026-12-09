@@ -533,10 +533,24 @@
     }
 
     // Abre la publicacion REAL (mismo id) en el visor del feed. Solo lo llama el mapa: el resto de la app no cambia.
+    var feedWatch = null;
     function openInFeed(p) {
         if (!p) return;
         try {
-            if (window.SocialTicViewer && window.SocialTicViewer.open) { window.SocialTicViewer.open(p.id, [p], {}); return; }
+            if (window.SocialTicViewer && window.SocialTicViewer.open) {
+                // Solo el mapa activa esto: mientras el visor del feed esta abierto, la interfaz del mapa se oculta
+                // (clase en body, no se desmonta nada) y se restaura sola al cerrar el visor; el mapa conserva zoom y posicion.
+                document.body.classList.add('mv-in-feed');
+                if (!feedWatch) {
+                    feedWatch = new MutationObserver(function () {
+                        if (!document.body.classList.contains('tv-open')) {
+                            document.body.classList.remove('mv-in-feed'); feedWatch.disconnect(); feedWatch = null;
+                        }
+                    });
+                    setTimeout(function () { if (feedWatch) feedWatch.observe(document.body, { attributes: true, attributeFilter: ['class'] }); }, 400);
+                }
+                window.SocialTicViewer.open(p.id, [p], {}); return;
+            }
         } catch (e) { }
         try { openMapTic(p); } catch (er) { }
     }
@@ -547,12 +561,47 @@
         var prev = selectedId; selectedId = p.id;
         if (prev && entIndex[prev]) paintOne(prev);
         applyDayStyles();
+        showCard(p);
         var l = loc(p);
         if (l) {
             var h = camHeight(), target = h > 3500000 ? 2600000 : h;
-            try { V.camera.flyTo({ destination: Cesium.Cartesian3.fromDegrees(l.lng, l.lat - (target < 200000 ? 0.002 : 0), target), duration: 0.9, easingFunction: Cesium.EasingFunction.CUBIC_IN_OUT }); } catch (e) { }
+            // Mismo zoom de siempre, pero el centro de la camara se desplaza para que el Tic quede en la zona libre
+            // entre los controles superiores y la tarjeta (no en el centro de la pantalla).
+            var off = ticScreenOffset();
+            var dest = Cesium.Cartesian3.fromDegrees(l.lng, l.lat, target);
+            try {
+                if (off.frac > 0) {
+                    var heading = V.camera.heading || 0;
+                    var scn = V.scene, half;
+                    if (scn.mode === Cesium.SceneMode.SCENE2D) half = (V.camera.frustum.top || 0) * (target / Math.max(1, h));
+                    else half = target * Math.tan((V.camera.frustum.fovy || 1.0) / 2);
+                    var d = 2 * half * off.frac;                 // metros en el suelo que hay que bajar la camara
+                    var dn = -Math.cos(heading) * d, de = -Math.sin(heading) * d;
+                    var latR = Cesium.Math.toRadians(l.lat);
+                    var nlat = l.lat + Cesium.Math.toDegrees(dn / 6378137);
+                    var nlng = l.lng + Cesium.Math.toDegrees(de / (6378137 * Math.max(0.05, Math.cos(latR))));
+                    nlat = Math.max(-85, Math.min(85, nlat));
+                    dest = Cesium.Cartesian3.fromDegrees(nlng, nlat, target);
+                }
+            } catch (e) { console.warn("[mv] offset", e && e.message); }
+            try { V.camera.flyTo({ destination: dest, duration: 0.9, easingFunction: Cesium.EasingFunction.CUBIC_IN_OUT }); } catch (e) { console.warn("[mv] flyTo", e && e.message); }
         }
-        showCard(p);
+    }
+    // Fraccion de la altura del mapa que hay que subir el Tic respecto al centro, segun el espacio libre real
+    // (controles superiores y tarjeta de previsualizacion). Se adapta a cualquier tamano de movil.
+    function ticScreenOffset() {
+        try {
+            var sec = $('mapa-section'), card = $('mv-card');
+            var H = sec ? sec.clientHeight : window.innerHeight;
+            if (!H || !card) return { frac: 0 };
+            var cs = getComputedStyle(card);
+            var cardH = card.offsetHeight || 0, bottom = parseFloat(cs.bottom) || 0;
+            var cardTop = H - bottom - cardH;
+            var topLimit = 70 + (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat')) || 0);
+            var targetY = (topLimit + cardTop) / 2;
+            var frac = (H / 2 - targetY) / H;
+            return { frac: Math.max(0, Math.min(0.35, frac)) };
+        } catch (e) { return { frac: 0 }; }
     }
     function avatarSrc(v) {
         v = String(v || ''); if (!v || v === 'null') return '';
@@ -751,6 +800,7 @@
     function openSheet(focusFriends) {
         var s = $('mv-sheet'); if (!s) return;
         renderFriends(); renderDateUI();
+        var pn = s.querySelector('.mv-sheet-panel'); if (pn) { pn.style.transition = ''; pn.style.transform = ''; } s.style.background = '';
         s.hidden = false; requestAnimationFrame(function () { s.classList.add('show'); });
         if (focusFriends) { var f = $('mv-friends'); if (f && f.scrollIntoView) setTimeout(function () { try { f.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) { } }, 120); }
     }
@@ -767,9 +817,52 @@
         if (nav && getComputedStyle(nav).display !== 'none') h = nav.offsetHeight;
         sec.style.setProperty('--mv-nav-h', h + 'px');
     }
+    // Cerrar "Capas y filtros" deslizando hacia abajo: la hoja acompana al dedo; si el gesto es largo o rapido se cierra,
+    // si no vuelve a su sitio. El scroll interno sigue funcionando (solo arrastra si el contenido esta arriba del todo).
+    function bindSheetDrag() {
+        var s = $('mv-sheet'); if (!s) return;
+        var panel = s.querySelector('.mv-sheet-panel'); if (!panel) return;
+        var y0 = 0, dy = 0, t0 = 0, drag = false, tracking = false, fromHandle = false;
+        panel.addEventListener('touchstart', function (e) {
+            if (e.touches.length !== 1) return;
+            y0 = e.touches[0].clientY; dy = 0; t0 = Date.now(); drag = false; tracking = true;
+            fromHandle = !!e.target.closest('.mv-sheet-handle, .mv-sheet-head');
+        }, { passive: true });
+        panel.addEventListener('touchmove', function (e) {
+            if (!tracking) return;
+            var d = e.touches[0].clientY - y0;
+            if (!drag) {
+                if (d > 8 && (fromHandle || panel.scrollTop <= 0)) { drag = true; panel.style.transition = 'none'; }
+                else return;
+            }
+            dy = Math.max(0, d);
+            panel.style.transform = 'translateY(' + dy + 'px)';
+            var k = Math.max(0, 1 - dy / 420);
+            s.style.background = 'rgba(11,42,74,' + (0.32 * k).toFixed(3) + ')';
+            if (e.cancelable) e.preventDefault();
+        }, { passive: false });
+        function end() {
+            if (!tracking) return; tracking = false;
+            if (!drag) return; drag = false;
+            var v = dy / Math.max(1, Date.now() - t0);
+            panel.style.transition = 'transform .24s cubic-bezier(.2,.9,.3,1)';
+            if (dy > 110 || v > 0.6) {
+                panel.style.transform = 'translateY(105%)';
+                s.style.transition = 'background .24s'; s.style.background = 'rgba(11,42,74,0)';
+                setTimeout(function () { closeSheet(); }, 200);
+                setTimeout(function () { panel.style.transition = ''; panel.style.transform = ''; s.style.background = ''; s.style.transition = ''; }, 520);
+            } else {
+                panel.style.transform = 'translateY(0)'; s.style.background = '';
+                setTimeout(function () { panel.style.transition = ''; panel.style.transform = ''; }, 260);
+            }
+        }
+        panel.addEventListener('touchend', end, { passive: true });
+        panel.addEventListener('touchcancel', end, { passive: true });
+    }
     function bindUI() {
         if (uiBound) return; uiBound = true;
         var sec = $('mapa-section'); if (!sec) return;
+        bindSheetDrag();
         sec.addEventListener('click', function (e) {
             var t = e.target;
             var vb = t.closest('[data-view]'); if (vb) { setView(vb.getAttribute('data-view')); return; }
@@ -817,6 +910,13 @@
         setup: setup, render: render, setView: setView, locate: locate, selectDay: selectDay, onSection: onSection, applyBase: applyBase,
         _state: function () { return { view: view, day: day, selectedId: selectedId, connectionsOn: connectionsOn, markers: Object.keys(entIndex).length, days: dayList.map(function (d) { return d.key; }) }; },
         _select: function (id) { if (photoIndex[id]) selectPhoto(photoIndex[id]); },
-        _setMe: function (lat, lng, acc) { setMe(lat, lng, acc); }
+        _setMe: function (lat, lng, acc) { setMe(lat, lng, acc); },
+        _probe: function (id) {
+            try {
+                var c = V.camera.positionCartographic, l = photoIndex[id] ? loc(photoIndex[id]) : null, px = null;
+                if (l) { var w = V.scene.cartesianToCanvasCoordinates(Cesium.Cartesian3.fromDegrees(l.lng, l.lat, 0)); if (w) px = { x: Math.round(w.x), y: Math.round(w.y) }; }
+                return { lng: Cesium.Math.toDegrees(c.longitude), lat: Cesium.Math.toDegrees(c.latitude), h: Math.round(c.height), px: px, flying: !!(V.camera._currentFlight) };
+            } catch (e) { return { err: String(e) }; }
+        }
     };
 })();

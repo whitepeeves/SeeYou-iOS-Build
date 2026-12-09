@@ -11,7 +11,8 @@
         var bg = th === 'dark' ? '#090b12' : th === 'blue' ? '#07111d' : null;
         var css = '@view-transition{navigation:auto}' +
             '::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}';
-        if (bg) css += 'html{background-color:' + bg + '}';
+        // Tambien en tema claro: sin esto el lienzo es blanco hasta que carga el CSS de la pagina (destello blanco al cambiar de pestana).
+        css += 'html{background-color:' + (bg || '#fef7ff') + '}';
         var st = document.createElement('style');
         st.textContent = css;
         (document.head || document.documentElement).appendChild(st);

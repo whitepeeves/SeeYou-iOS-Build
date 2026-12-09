@@ -134,3 +134,8 @@ body[data-theme="dark"] .mv-day, body[data-theme="blue"] .mv-day { background: #
 .mv-fab { background: linear-gradient(180deg, #3B7BEA 0%, #2459C4 100%); box-shadow: 0 2px 4px rgba(20,60,140,.30), 0 10px 22px rgba(36,89,196,.42), inset 0 1px 0 rgba(255,255,255,.28); }
 .mv-btn:active, .mv-fab:active { transform: scale(.93); }
 .mv-card { box-shadow: 0 2px 6px rgba(8,28,54,.14), 0 16px 38px rgba(8,28,54,.26); }
+
+/* Dentro del feed abierto desde el mapa no se muestra ningun control del mapa (se restauran al volver) */
+body.mv-in-feed .mv-top, body.mv-in-feed .mv-side, body.mv-in-feed .mv-fab, body.mv-in-feed .mv-date,
+body.mv-in-feed .mv-card, body.mv-in-feed .mv-toast, body.mv-in-feed .mv-sheet, body.mv-in-feed #map-tour-button { visibility: hidden; opacity: 0; pointer-events: none; }
+.mv-sheet-panel { overscroll-behavior: contain; touch-action: pan-y; }

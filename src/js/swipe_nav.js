@@ -144,11 +144,15 @@
         setX(sign * W, ms);
         setTimeout(function () {
             btn.click();
-            setTimeout(function () {
+            // Antes se esperaba un tiempo fijo (90 ms) con la pantalla vacia entre que sale un contenido y entra el otro.
+            // Ahora el nuevo apartado entra en cuanto el navegador lo ha pintado (dos fotogramas), sin hueco visible.
+            var enter = function () {
                 if (unloading) return;                                              // se esta cargando otra pagina: ahi entra el contenido nuevo
                 try { sessionStorage.removeItem('seeyou_slide'); } catch (e) { }
                 enterSamePage(sign * -1 * W);
-            }, 90);
+            };
+            if (window.requestAnimationFrame) requestAnimationFrame(function () { requestAnimationFrame(enter); });
+            else setTimeout(enter, 32);
         }, ms);
     }
 
