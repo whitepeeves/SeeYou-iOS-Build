@@ -21,6 +21,7 @@
     <link href="fonts/roboto.css" rel="stylesheet">
     <link href="fonts/material-icons-outlined.css" rel="stylesheet">
     <script src="js/local_db.js?v=1"></script>
+    <link rel="stylesheet" href="css/bottom_nav.css?v=1">
     <style>
         :root {
             --primary: #1B3A5C;
@@ -101,101 +102,17 @@
             border: 1px solid #eee;
         }
 
-        /* --- BOTTOM NAV --- */
-        .bottom-nav-bar {
-            position: fixed;
-            bottom: 0;
-            right: 0;
-            left: 0;
-            display: flex;
-            justify-content: space-around;
-            align-items: center;
-            background: #fff;
-            border-top: 1px solid var(--outline);
-            padding: 12px 0 8px;
-            padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
-            z-index: 100;
-            overflow: hidden;
-        }
-
-        /* Esfera del apartado activo: centrada (en horizontal y en vertical) sobre icono + texto.
-           El botón activo sube 3px (translateY(-3px)), así que la esfera sube con él. Los botones
-           reparten el ancho a partes iguales para que su centro coincida con el de cada cuarto. */
-        .bottom-nav-indicator {
-            position: absolute;
-            left: 0;
-            top: 12px;
-            bottom: calc(8px + env(safe-area-inset-bottom, 0px));
-            width: 20%;
-            pointer-events: none;
-            transform: translateX(calc(var(--nav-index, 0) * 100%));
-            will-change: transform;
-            z-index: 0;
-        }
-
-        .bottom-nav-indicator::before {
-            content: '';
-            position: absolute;
-            width: 46px;
-            height: 46px;
-            left: 50%;
-            top: calc(var(--nav-cy, 34px) - 12px);
-            border-radius: 50%;
-            background: rgba(27, 58, 92, 0.12);
-            transform: translate(-50%, -50%) scale(0.72);
-            transition: transform 0.38s cubic-bezier(0.22, 0.8, 0.24, 1), background 0.25s ease;
-        }
-
-        .bottom-nav-bar.is-ready .bottom-nav-indicator::before {
-            transform: translate(-50%, -50%) scale(1);
-            background: rgba(27, 58, 92, 0.14);
-        }
-
-        .bottom-nav-bar .nav-btn { flex: 1 1 0; min-width: 0; padding-left: 2px; padding-right: 2px; white-space: nowrap; }
-        .nav-btn {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 2px;
-            background: none;
-            border: none;
-            cursor: pointer;
-            color: #79747E;
-            font-size: 10px;
-            font-weight: 600;
-            font-family: 'Roboto', sans-serif;
-            padding: 6px 12px;
-            border-radius: 16px;
-            position: relative;
-            z-index: 1;
-            transition: color 0.2s, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
-        .nav-btn:hover, .nav-btn.active {
-            background: rgba(27, 58, 92, 0.08);
-            color: var(--primary);
-        }
-
-        .bottom-nav-bar .nav-btn:hover, .bottom-nav-bar .nav-btn.active {
-            background: transparent;
-            color: var(--primary);
-            transform: translateY(-3px);
-            font-weight: 700;
-        }
-
-        .bottom-nav-bar .nav-btn.active .material-icons-outlined { transform: scale(1.08); }
-        .nav-btn .material-icons-outlined { font-size: 24px; }
+        /* La navegacion (barra inferior y lateral) vive en css/bottom_nav.css */
 
         @media (min-width: 901px) {
             .sidebar { display: flex; }
             .main {
                 margin-left: 80px;
             }
-            .bottom-nav-bar { display: none; }
         }
 
         @media (max-width: 900px) {
             .sidebar { display: none; }
-            .bottom-nav-bar { left: 0; display: flex; }
             .main { margin-left: 0; }
             .mobile-header,
             .header {
@@ -464,11 +381,6 @@
         }
         .fr-search input::-webkit-search-cancel-button, .fr-search input::-webkit-search-decoration { -webkit-appearance: none; display: none; }
     
-        /* Sin animaciones mientras la página carga (evitaba el "tintineo"); se activan al estar listo. */
-        .bottom-nav-bar .nav-btn, .bottom-nav-bar .nav-btn .material-icons-outlined { transition: none; }
-        .bottom-nav-bar.is-ready .nav-btn { transition: color 0.2s ease, transform 0.22s ease; }
-        .bottom-nav-bar.is-ready .nav-btn .material-icons-outlined { transition: transform 0.22s ease; }
-        .bottom-nav-bar.is-ready .bottom-nav-indicator { transition: transform 0.32s cubic-bezier(0.4, 0, 0.2, 1); }
     </style>
     <!-- Google AdSense -->
     <script>/* AdSense solo en la web. En la app (iOS/Android) no se carga: evita cookies de seguimiento de Google (Apple 5.1.1(iv)). */(function(){try{if(window.Capacitor&&(!window.Capacitor.isNativePlatform||window.Capacitor.isNativePlatform()))return;}catch(e){}var s=document.createElement("script");s.async=true;s.crossOrigin="anonymous";s.src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4230708127921610";document.head.appendChild(s);})();</script>
@@ -553,32 +465,32 @@
             <img src="aros.png" alt="SeeYou" style="width:40px;height:auto;display:block">
         </div>
 
-        <button class="nav-btn" onclick="window.location.href='home.html'" style="margin-bottom:12px;" data-i18n-title="nav_home">
-            <span class="material-icons-outlined">home</span>
-            <span style="font-size:10px;" data-i18n="nav_home">Inicio</span>
+        <button class="nav-btn" onclick="window.location.href='home.html'" data-i18n-title="nav_home">
+            <span class="nav-ico" data-ico="home"></span>
+            <span class="nav-label" data-i18n="nav_home">Inicio</span>
         </button>
-        <button class="nav-btn active" onclick="window.location.reload()" style="margin-bottom:12px;" data-i18n-title="nav_friends">
-            <span class="material-icons-outlined">group</span>
-            <span style="font-size:10px;" data-i18n="nav_friends">Amigos</span>
+        <button class="nav-btn active" onclick="window.location.reload()" data-i18n-title="nav_friends">
+            <span class="nav-ico" data-ico="group"></span>
+            <span class="nav-label" data-i18n="nav_friends">Amigos</span>
         </button>
-        <button class="nav-btn" onclick="window.location.href='chat.html'" style="margin-bottom:12px;" data-i18n-title="nav_chat">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="width:24px;height:24px;display:block;flex:none"><path d="M21.4 3.2 2.9 10.4a.6.6 0 0 0 0 1.1l6.9 2.6 2.6 6.9a.6.6 0 0 0 1.1 0L21.4 3.2z"/><path d="m9.8 14.1 5.3-5.3"/></svg>
-            <span style="font-size:10px;" data-i18n="nav_chat">Chat</span>
+        <button class="nav-btn" onclick="window.location.href='chat.html'" data-i18n-title="nav_chat">
+            <span class="nav-ico" data-ico="chat"></span>
+            <span class="nav-label" data-i18n="nav_chat">Chat</span>
         </button>
-        <button class="nav-btn" onclick="window.location.href='home.html?section=actividades-map'" style="margin-bottom:12px;" data-i18n-title="nav_map">
-            <span class="material-icons-outlined">map</span>
-            <span style="font-size:10px;" data-i18n="nav_map">Mapa</span>
+        <button class="nav-btn" onclick="window.location.href='home.html?section=actividades-map'" data-i18n-title="nav_map">
+            <span class="nav-ico" data-ico="map"></span>
+            <span class="nav-label" data-i18n="nav_map">Mapa</span>
         </button>
 
         <div style="margin-top:auto; display:flex; flex-direction:column; align-items:center; gap:16px; padding-bottom:24px;">
             <button class="nav-btn" id="nav-perfil-side" onclick="window.location.href='home.html?section=perfil'" title="Perfil" data-i18n-title="nav_profile">
-                <span class="material-icons-outlined">person</span>
+                <span class="nav-ico" data-ico="person"></span>
             </button>
             <button class="nav-btn" onclick="copyProfileId()" title="Copiar ID" data-i18n-title="copy_profile_id_title">
-                <span class="material-icons-outlined">share</span>
+                <span class="nav-ico" data-ico="share"></span>
             </button>
             <button class="nav-btn" id="logout-btn" title="Cerrar sesión" data-i18n-title="logout_title">
-                <span class="material-icons-outlined" style="color:#ff4444;">logout</span>
+                <span class="nav-ico" data-ico="logout" style="color:#ff4444;"></span>
             </button>
         </div>
     </aside>
@@ -678,45 +590,33 @@
     <nav class="bottom-nav-bar">
         <span class="bottom-nav-indicator" aria-hidden="true"></span>
         <button class="nav-btn" id="nav-inicio" onclick="sessionStorage.setItem('seeyou_nav_index', 0); window.location.href='home.html'">
-            <span class="material-icons-outlined">home</span>
-            <span data-i18n="nav_home">Inicio</span>
+            <span class="nav-ico" data-ico="home"></span>
+            <span class="nav-label" data-i18n="nav_home">Inicio</span>
         </button>
         <button class="nav-btn active" id="nav-amigos" onclick="sessionStorage.setItem('seeyou_nav_index', 1); window.location.reload()">
-            <span class="material-icons-outlined">group</span>
-            <span data-i18n="nav_friends">Amigos</span>
+            <span class="nav-ico" data-ico="group"></span>
+            <span class="nav-label" data-i18n="nav_friends">Amigos</span>
         </button>
         <button class="nav-btn" id="nav-chat" onclick="sessionStorage.setItem('seeyou_nav_index', 2); window.location.href='chat.html'">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="width:24px;height:24px;display:block;flex:none"><path d="M21.4 3.2 2.9 10.4a.6.6 0 0 0 0 1.1l6.9 2.6 2.6 6.9a.6.6 0 0 0 1.1 0L21.4 3.2z"/><path d="m9.8 14.1 5.3-5.3"/></svg>
-            <span data-i18n="nav_chat">Chat</span>
+            <span class="nav-ico" data-ico="chat"></span>
+            <span class="nav-label" data-i18n="nav_chat">Chat</span>
         </button>
         <button class="nav-btn" id="nav-actividades" onclick="sessionStorage.setItem('seeyou_nav_index', 3); window.location.href='home.html?section=actividades-map'">
-            <span class="material-icons-outlined">map</span>
-            <span data-i18n="nav_map">Mapa</span>
+            <span class="nav-ico" data-ico="map"></span>
+            <span class="nav-label" data-i18n="nav_map">Mapa</span>
         </button>
         <button class="nav-btn" id="nav-perfil" onclick="sessionStorage.setItem('seeyou_nav_index', 4); window.location.href='home.html?section=perfil'">
-            <span class="material-icons-outlined">person_outline</span>
-            <span data-i18n="nav_profile">Perfil</span>
+            <span class="nav-ico" data-ico="person"></span>
+            <span class="nav-label" data-i18n="nav_profile">Perfil</span>
         </button>
     </nav>
+    <script src="js/nav_icons.js?v=1"></script>
 
     <script>
         (() => {
             const nav = document.querySelector('.bottom-nav-bar');
             if (!nav) return;
             const buttons = [...nav.querySelectorAll('.nav-btn')];
-            // Centra la esfera sobre icono + texto midiendo el boton real (y deja aire respecto a la linea de arriba)
-            const placeCircle = () => {
-                try {
-                    const b = buttons[0]; if (!b) return;
-                    const range = document.createRange(); range.selectNodeContents(b);
-                    const r = range.getBoundingClientRect(); const br = b.getBoundingClientRect();
-                    if (!r.height) return;
-                    nav.style.setProperty('--nav-cy', (b.offsetTop + (r.top - br.top) + r.height / 2 - 3) + 'px');
-                } catch (e) { /* sin medir: valor por defecto del CSS */ }
-            };
-            placeCircle();
-            if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeCircle);
-            window.addEventListener('resize', placeCircle);
 
             const activeIndex = 1;
             const prevRaw = sessionStorage.getItem('seeyou_nav_previous');

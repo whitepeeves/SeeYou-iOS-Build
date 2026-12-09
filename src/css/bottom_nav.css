@@ -1,0 +1,146 @@
+/* ==========================================================================
+   SeeYou - navegacion principal (barra inferior en movil · barra lateral en escritorio)
+   UNICA fuente de estilos: home, amigos, chat y perfil enlazan este archivo.
+   No copies estas reglas en las paginas.
+
+   Reglas de diseno (para que ningun icono se mueva ni cambie de tamano):
+   - El boton activo SOLO cambia de color (y la esfera que lo marca). Nada de translate ni scale.
+   - El boton y el icono tienen tamaño fijo (--nav-btn-h, 24x24): no dependen de la fuente ni de medidas en JS.
+   - Los iconos son SVG en linea (js/nav_icons.js), iguales en todas las paginas.
+   - La esfera se centra con CSS puro sobre el boton activo.
+   - El :hover solo cuenta con raton: en pantallas tactiles se quedaba "pegado" tras tocar.
+   ========================================================================== */
+
+:root { --nav-btn-h: 49px; }
+
+/* ---- Boton (barra inferior y lateral) ---------------------------------- */
+/* ".nav-btn.active" va aparte a proposito: la hoja de Cesium (mapa 3D) define ".active { display: block }"
+   para todo el documento y, al cargarse despues, rompia el boton activo (se colapsaba y el icono se corria). */
+.nav-btn,
+.nav-btn.active {
+    display: flex;
+}
+
+.nav-btn {
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 2px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #79747E;
+    font-family: 'Roboto', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 11px;
+    padding: 6px 12px;
+    border-radius: 16px;
+    position: relative;
+    z-index: 1;
+    transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.nav-ico {
+    display: block;
+    flex: none;
+    width: 24px;
+    height: 24px;
+}
+.nav-ico svg {
+    display: block;
+    width: 24px;
+    height: 24px;
+}
+
+.nav-label {
+    display: block;
+    line-height: 11px;
+    white-space: nowrap;
+}
+
+.nav-btn.active {
+    background: rgba(27, 58, 92, 0.08);
+    color: var(--primary);
+}
+@media (hover: hover) {
+    .nav-btn:hover {
+        background: rgba(27, 58, 92, 0.08);
+        color: var(--primary);
+    }
+}
+
+/* Iconos de fuente que pudieran quedar en otros botones de la barra */
+.nav-btn .material-icons-outlined { font-size: 24px; }
+
+/* ---- Barra inferior (movil) --------------------------------------------- */
+.bottom-nav-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: none;
+    align-items: center;
+    background: #fff;
+    border-top: 1px solid var(--outline);
+    padding: 12px 0 calc(8px + env(safe-area-inset-bottom, 0px));
+    z-index: 100;
+    overflow: hidden;
+}
+@media (max-width: 900px) {
+    .bottom-nav-bar { display: flex; }
+}
+
+/* Los 5 botones reparten el ancho a partes iguales: el centro de cada uno coincide con el de su quinta parte */
+.bottom-nav-bar .nav-btn {
+    flex: 1 1 0;
+    min-width: 0;
+    height: var(--nav-btn-h);
+    padding: 6px 2px;
+    background: transparent;
+    transition: none;               /* sin animar la primera pintura (se activa con .is-ready) */
+}
+.bottom-nav-bar.is-ready .nav-btn { transition: color 0.2s ease; }
+
+.bottom-nav-bar .nav-btn.active,
+.bottom-nav-bar .nav-btn:hover {
+    background: transparent;
+    color: var(--primary);
+}
+
+/* Esfera del apartado activo. Ocupa exactamente el alto del boton (--nav-btn-h) y se centra con CSS:
+   su centro coincide con el del bloque icono + texto. Se desliza con --nav-index (0..4). */
+.bottom-nav-indicator {
+    position: absolute;
+    left: 0;
+    top: 12px;
+    height: var(--nav-btn-h);
+    width: 20%;
+    pointer-events: none;
+    transform: translateX(calc(var(--nav-index, 0) * 100%));
+    will-change: transform;
+    z-index: 0;
+}
+.bottom-nav-bar.is-ready .bottom-nav-indicator {
+    transition: transform 0.32s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.bottom-nav-indicator::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: rgba(27, 58, 92, 0.12);
+    transform: translate(-50%, -50%) scale(0.72);
+    transition: transform 0.38s cubic-bezier(0.22, 0.8, 0.24, 1), background 0.25s ease;
+}
+.bottom-nav-bar.is-ready .bottom-nav-indicator::before {
+    transform: translate(-50%, -50%) scale(1);
+    background: rgba(27, 58, 92, 0.14);
+}
+
+/* ---- Barra lateral (escritorio): separacion uniforme entre botones, definida una sola vez ---- */
+.sidebar > .nav-btn { margin-bottom: 12px; }
