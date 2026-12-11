@@ -672,6 +672,47 @@
         .cl-move-pop { position: fixed; z-index: 30000; min-width: 210px; background: var(--c-surface, #fff); color: var(--c-text); border: 1px solid var(--c-border); border-radius: 14px; box-shadow: 0 12px 36px rgba(0,0,0,.25); padding: 6px; animation: pop-in .14s ease-out; }
         .cl-move-pop button { display: block; width: 100%; text-align: left; border: 0; background: transparent; color: inherit; font: 600 14.5px 'Roboto', sans-serif; padding: 12px 14px; border-radius: 10px; cursor: pointer; }
         .cl-move-pop button:hover, .cl-move-pop button:active { background: var(--c-hover, #F0F2F5); }
+        /* Menu al mantener pulsado un chat: fijar, silenciar, bloquear, eliminar */
+        .chat-row { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+        .chat-row.pinned, .chat-row.pinned:hover { background: var(--c-tint); }
+        .chat-row .cl-flag { display: inline-flex; flex: none; align-items: center; color: var(--c-muted); }
+        .chat-row .cl-flag svg { width: 14px; height: 14px; }
+        .chat-row .cl-flag.mute { margin-left: auto; }
+        .chat-row .cl-flag.mute + .time { margin-left: 0; }
+        .chat-row .cl-flag.pin { margin-left: 8px; color: var(--c-blue); }
+        .chat-row .cl-flag.pin svg { width: 16px; height: 16px; }
+        .chat-row.muted .badge { background: #94A3B8; }
+        .cl-lp { position: fixed; inset: 0; z-index: 30000; touch-action: none; overscroll-behavior: contain; }
+        .cl-lp-dim { position: absolute; inset: 0; background: rgba(15, 28, 52, .5); -webkit-backdrop-filter: blur(2.5px); backdrop-filter: blur(2.5px); animation: cl-lp-fade .16s ease-out; }
+        .cl-lp-clone { position: absolute; margin: 0; background: var(--lp-solid, #fff); border-radius: 16px; overflow: hidden; box-shadow: 0 16px 38px rgba(0, 0, 0, .4); transform: scale(1.035); pointer-events: none; animation: cl-lp-lift .16s ease-out; }
+        .cl-lp-menu { position: absolute; width: 268px; max-width: calc(100vw - 24px); background: var(--lp-solid, #fff); color: var(--c-text); border-radius: 18px; box-shadow: 0 18px 44px rgba(0, 0, 0, .38); overflow: hidden; transform-origin: top left; animation: cl-lp-menu .16s ease-out; }
+        .cl-lp-menu button { display: flex; align-items: center; gap: 14px; width: 100%; height: 50px; padding: 0 16px; border: 0; background: transparent; color: inherit; font: 600 15.5px 'Roboto', sans-serif; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+        .cl-lp-menu button + button { border-top: 1px solid var(--c-border); }
+        .cl-lp-menu button:active, .cl-lp-menu button:hover { background: var(--c-hover, #F0F2F5); }
+        .cl-lp-menu button.danger { color: #D93025; }
+        .cl-lp-menu svg, .cl-lp-dialog .ico svg { width: 20px; height: 20px; flex: none; }
+        .cl-lp-sheet { position: absolute; left: 0; right: 0; bottom: 0; max-width: 560px; margin: 0 auto; box-sizing: border-box; background: var(--lp-solid, #fff); color: var(--c-text); border-radius: 24px 24px 0 0; padding: 10px 20px calc(20px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -12px 40px rgba(0, 0, 0, .3); animation: cl-lp-sheet .22s ease-out; }
+        .cl-lp-sheet .grab { width: 40px; height: 4px; border-radius: 2px; background: var(--c-border); margin: 0 auto 14px; }
+        .cl-lp-sheet h3 { margin: 0; font-size: 17px; font-weight: 800; display: flex; align-items: center; gap: 10px; }
+        .cl-lp-sheet h3 svg { width: 22px; height: 22px; flex: none; }
+        .cl-lp-sheet p { margin: 6px 0 8px; font-size: 12.5px; line-height: 1.4; color: var(--c-muted); }
+        .cl-lp-opt { display: flex; align-items: center; gap: 12px; width: 100%; height: 50px; padding: 0 4px; border: 0; border-bottom: 1px solid var(--c-border); background: transparent; color: inherit; font: 600 15.5px 'Roboto', sans-serif; text-align: left; cursor: pointer; }
+        .cl-lp-opt .dot { margin-left: auto; width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--c-border); box-sizing: border-box; display: flex; align-items: center; justify-content: center; }
+        .cl-lp-opt.on .dot { border-color: var(--c-blue); }
+        .cl-lp-opt.on .dot::after { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--c-blue); }
+        .cl-lp-btns { display: flex; gap: 10px; margin-top: 16px; }
+        .cl-lp-btns button { flex: 1; height: 46px; border-radius: 14px; border: 1.5px solid var(--c-border); background: transparent; color: inherit; font: 700 15px 'Roboto', sans-serif; cursor: pointer; }
+        .cl-lp-btns button.go { border-color: transparent; background: #1B3A5C; color: #fff; }
+        .cl-lp-btns button.go.danger { background: #D93025; }
+        .cl-lp-dialog { position: absolute; left: 28px; right: 28px; top: 50%; max-width: 420px; margin: 0 auto; transform: translateY(-50%); box-sizing: border-box; background: var(--lp-solid, #fff); color: var(--c-text); border-radius: 22px; padding: 22px 20px 18px; box-shadow: 0 22px 56px rgba(0, 0, 0, .45); animation: cl-lp-fade .18s ease-out; }
+        .cl-lp-dialog .ico { width: 46px; height: 46px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; background: rgba(217, 48, 37, .12); color: #D93025; }
+        .cl-lp-dialog .ico.blue { background: var(--c-tint); color: var(--c-blue); }
+        .cl-lp-dialog h3 { margin: 0; font-size: 18px; font-weight: 800; line-height: 1.25; }
+        .cl-lp-dialog p { margin: 8px 0 0; font-size: 13.5px; line-height: 1.45; color: var(--c-muted); }
+        @keyframes cl-lp-fade { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes cl-lp-lift { from { transform: scale(1); } to { transform: scale(1.035); } }
+        @keyframes cl-lp-menu { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: scale(1); } }
+        @keyframes cl-lp-sheet { from { transform: translateY(100%); } to { transform: translateY(0); } }
         .cl-search input {
             width: 100%; height: 46px; box-sizing: border-box;
             padding: 0 42px 0 44px;
@@ -2205,28 +2246,220 @@
                     filterChatList();
                 });
             })();
-            function closeMovePop() { const o = document.querySelector('.cl-move-pop'); if (o) o.remove(); }
-            function openMovePop(item, x, y) {
-                if (item.isGroup || !(window.allConversations || []).some((c) => c && c.foldersEnabled)) return;
-                closeMovePop();
+            /* ---- Menu al mantener pulsado un chat: fijar, silenciar, bloquear, eliminar (solo para mi) ---- */
+            const MAX_PINNED_CHATS = 4;
+            let lpOpenedAt = 0, lpGuardUntil = 0, lpDown = false, lpLastId = -1, lpOrigin = null;
+            // Al soltar el dedo tras la pulsacion larga llega un "click" que no debe cerrar el menu recien abierto, tarde lo que tarde en soltar.
+            document.addEventListener('pointerdown', (e) => { lpDown = true; lpLastId = e.pointerId; }, true);
+            ['pointerup', 'pointercancel'].forEach((t) => document.addEventListener(t, (e) => {
+                lpDown = false;
+                if (lpOrigin && lpOrigin.pending && e.pointerId === lpOrigin.id) { lpOrigin.pending = false; lpGuardUntil = Date.now() + 450; }
+            }, true));
+            const lpSvg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+            const LP = {
+                pin: lpSvg('<path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>'),
+                unpin: lpSvg('<path d="M12 17v5"/><path d="M15 9.34V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H7.89"/><path d="m2 2 20 20"/><path d="M9 9v1.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h11"/>'),
+                bell: lpSvg('<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>'),
+                bellOff: lpSvg('<path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5"/><path d="M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="m2 2 20 20"/>'),
+                ban: lpSvg('<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>'),
+                trash: lpSvg('<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>'),
+                leave: lpSvg('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>'),
+                folder: lpSvg('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>')
+            };
+            const lpEsc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+            function closeMovePop() { document.querySelectorAll('.cl-lp, .cl-move-pop').forEach((el) => el.remove()); document.removeEventListener('keydown', lpKey, true); }
+            function lpKey(e) { if (e.key === 'Escape') closeMovePop(); }
+            async function lpApi(method, path, body) {
+                try {
+                    const r = await fetch(`${API()}${path}`, { method, headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+                    let data = {}; try { data = await r.json(); } catch (e) { }
+                    return { ok: r.ok, status: r.status, data };
+                } catch (e) { return { ok: false, status: 0, data: {} }; }
+            }
+            function lpSort() {
+                const l = (window.allConversations || []).filter(Boolean);
+                const pinned = l.filter((c) => c.pinned).sort((a, b) => (b.pinnedAt || 0) - (a.pinnedAt || 0));
+                const rest = l.filter((c) => !c.pinned).sort((a, b) => (Number(b.lastTimestamp) || 0) - (Number(a.lastTimestamp) || 0));
+                window.allConversations = pinned.concat(rest);
+            }
+            // Cambios hechos por la persona que aun no ha confirmado el servidor: la lista que se refresca sola no debe deshacerlos a medias.
+            const lpPending = new Map();   // id -> { fields, until }
+            const lpGone = new Map();      // id -> until (chats eliminados / bloqueados / abandonados)
+            function lpHold(id, fields) { lpPending.set(String(id), { fields, until: Infinity }); }
+            function lpRelease(id) { const k = String(id); const v = lpPending.get(k); if (v) v.until = Date.now() + 4000; setTimeout(() => { const w = lpPending.get(k); if (w && Date.now() >= w.until) lpPending.delete(k); }, 4200); }
+            function lpApplyPending(list) {
+                if (!Array.isArray(list)) return list;
+                const now = Date.now();
+                lpPending.forEach((v, k) => { if (now > v.until) lpPending.delete(k); });
+                lpGone.forEach((until, k) => { if (now > until) lpGone.delete(k); });
+                let out = list;
+                if (lpGone.size) out = out.filter((c) => !(c && lpGone.has(String(c.id))));
+                if (lpPending.size) { out.forEach((c) => { const v = c && lpPending.get(String(c.id)); if (v) Object.assign(c, v.fields); }); }
+                window.allConversations = out;
+                if (lpPending.size) lpSort();
+                return window.allConversations;
+            }
+            // La lista se refresca sola: el chat que se pulso puede ser ya otro objeto, asi que se busca el actual por su id.
+            const lpCur = (item) => (window.allConversations || []).find((c) => c && String(c.id) === String(item.id)) || item;
+            function lpRemove(item) { lpGone.set(String(item.id), Date.now() + 8000); window.allConversations = (window.allConversations || []).filter((c) => c && String(c.id) !== String(item.id)); filterChatList(); }
+            async function lpTogglePin(item) {
+                item = lpCur(item);
+                const want = !item.pinned;
+                if (want && (window.allConversations || []).filter((c) => c && c.pinned).length >= MAX_PINNED_CHATS) {
+                    showToast(CT('cm_pin_limit', 'Solo puedes fijar {{n}} chats', { n: MAX_PINNED_CHATS })); return;
+                }
+                const prev = { pinned: item.pinned, pinnedAt: item.pinnedAt };
+                item.pinned = want; item.pinnedAt = want ? Date.now() : 0;
+                lpHold(item.id, { pinned: item.pinned, pinnedAt: item.pinnedAt });
+                lpSort(); filterChatList();
+                const r = await lpApi('PUT', '/api/chat/pin', { peerId: String(item.id), pinned: want });
+                if (!r.ok) {
+                    lpPending.delete(String(item.id));
+                    item.pinned = prev.pinned; item.pinnedAt = prev.pinnedAt; lpSort(); filterChatList();
+                    showToast(r.status === 409 ? CT('cm_pin_limit', 'Solo puedes fijar {{n}} chats', { n: MAX_PINNED_CHATS }) : CT('cm_pin_fail', 'No se pudo fijar el chat'));
+                } else { lpRelease(item.id); showToast(want ? CT('cm_pinned', 'Chat fijado') : CT('cm_unpinned', 'Chat desfijado')); }
+            }
+            async function lpSetMute(item, duration) {
+                item = lpCur(item);
+                const prev = { muted: item.muted, mutedForever: item.mutedForever, mutedUntil: item.mutedUntil };
+                item.muted = duration !== 'off'; item.mutedForever = duration === 'forever'; item.mutedUntil = 0;
+                lpHold(item.id, { muted: item.muted, mutedForever: item.mutedForever, mutedUntil: 0 });
+                filterChatList();
+                const r = await lpApi('PUT', '/api/chat/mute', { peerId: String(item.id), duration });
+                if (!r.ok) { lpPending.delete(String(item.id)); Object.assign(item, prev); filterChatList(); showToast(CT('cm_mute_fail', 'No se pudo cambiar el sonido del chat')); return; }
+                item.muted = !!r.data.muted; item.mutedForever = !!r.data.mutedForever; item.mutedUntil = r.data.mutedUntil || 0;
+                lpHold(item.id, { muted: item.muted, mutedForever: item.mutedForever, mutedUntil: item.mutedUntil }); lpRelease(item.id);
+                filterChatList();
+                showToast(duration === 'off' ? CT('cm_unmuted', 'Sonido activado') : CT('cm_muted', 'Chat silenciado'));
+            }
+            async function lpMoveFolder(item) {
+                item = lpCur(item);
                 const to = item.folder === 'general' ? 'principal' : 'general';
-                const pop = document.createElement('div'); pop.className = 'cl-move-pop';
-                const btn = document.createElement('button'); btn.type = 'button';
-                btn.textContent = to === 'principal' ? CT('ch_move_main', 'Mover a Principal') : CT('ch_move_general', 'Mover a General');
-                btn.onclick = async () => {
-                    closeMovePop();
-                    const prev = item.folder; item.folder = to; filterChatList();
-                    try {
-                        const r = await fetch(`${API()}/api/chat/folder`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ peerId: String(item.id), folder: to }) });
-                        if (!r.ok) throw new Error('x');
-                        showToast(to === 'principal' ? CT('ch_moved_main', 'Chat movido a Principal') : CT('ch_moved_general', 'Chat movido a General'));
-                    } catch (e) { item.folder = prev; filterChatList(); showToast(CT('ch_move_fail', 'No se pudo mover el chat')); }
-                };
-                pop.appendChild(btn); document.body.appendChild(pop);
-                const w = pop.offsetWidth, h = pop.offsetHeight;
-                pop.style.left = Math.max(8, Math.min(x, window.innerWidth - w - 8)) + 'px';
-                pop.style.top = Math.max(8, Math.min(y, window.innerHeight - h - 8)) + 'px';
-                setTimeout(() => { document.addEventListener('pointerdown', function off(ev) { if (!ev.target.closest('.cl-move-pop')) { closeMovePop(); document.removeEventListener('pointerdown', off, true); } }, true); }, 0);
+                const prev = item.folder; item.folder = to; filterChatList();
+                const r = await lpApi('PUT', '/api/chat/folder', { peerId: String(item.id), folder: to });
+                if (!r.ok) { item.folder = prev; filterChatList(); showToast(CT('ch_move_fail', 'No se pudo mover el chat')); return; }
+                showToast(to === 'principal' ? CT('ch_moved_main', 'Chat movido a Principal') : CT('ch_moved_general', 'Chat movido a General'));
+            }
+            // Cambia el contenido de la capa (menu -> hoja o dialogo) sin cerrarla
+            function lpShow(root, node) { root.querySelectorAll('.cl-lp-menu, .cl-lp-clone, .cl-lp-sheet, .cl-lp-dialog').forEach((el) => el.remove()); root.appendChild(node); }
+            function lpDialog(root, o) {
+                return new Promise((resolve) => {
+                    const d = document.createElement('div'); d.className = 'cl-lp-dialog'; d.setAttribute('role', 'alertdialog');
+                    d.innerHTML = `<div class="ico${o.blue ? ' blue' : ''}">${o.icon}</div><h3>${lpEsc(o.title)}</h3><p>${lpEsc(o.body)}</p>` +
+                        `<div class="cl-lp-btns"><button type="button" data-a="no">${lpEsc(CT('tic_cancel', 'Cancelar'))}</button><button type="button" class="go${o.danger ? ' danger' : ''}" data-a="ok">${lpEsc(o.ok)}</button></div>`;
+                    d.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; resolve(b.dataset.a === 'ok'); });
+                    lpShow(root, d);
+                });
+            }
+            function lpMuteSheet(root, item) {
+                return new Promise((resolve) => {
+                    let pick = '8h';
+                    const sh = document.createElement('div'); sh.className = 'cl-lp-sheet';
+                    const opts = [['8h', CT('cm_mute_8h', '8 horas')], ['1w', CT('cm_mute_1w', '1 semana')], ['forever', CT('cm_mute_forever', 'Siempre')]];
+                    sh.innerHTML = `<div class="grab"></div><h3>${LP.bellOff}${lpEsc(CT('cm_mute_title', 'Silenciar a {{name}}', { name: SeeYouHTML.dec(convName(item)) }))}</h3>` +
+                        `<p>${lpEsc(CT('cm_mute_sub', 'No recibirás avisos de este chat. Los mensajes siguen llegando.'))}</p>` +
+                        opts.map(([v, t]) => `<button type="button" class="cl-lp-opt${v === pick ? ' on' : ''}" data-v="${v}">${lpEsc(t)}<span class="dot"></span></button>`).join('') +
+                        `<div class="cl-lp-btns"><button type="button" data-a="no">${lpEsc(CT('tic_cancel', 'Cancelar'))}</button><button type="button" class="go" data-a="ok">${lpEsc(CT('cm_mute_ok', 'Silenciar'))}</button></div>`;
+                    sh.addEventListener('click', (e) => {
+                        const o = e.target.closest('.cl-lp-opt');
+                        if (o) { pick = o.dataset.v; sh.querySelectorAll('.cl-lp-opt').forEach((x) => x.classList.toggle('on', x === o)); return; }
+                        const b = e.target.closest('button'); if (!b) return;
+                        resolve(b.dataset.a === 'ok' ? pick : null);
+                    });
+                    lpShow(root, sh);
+                });
+            }
+            function openMovePop(item, x, y, row) {
+                if (!item) return;
+                if (document.querySelector('.cl-lp') && Date.now() - lpOpenedAt < 900) return; // pulsacion larga + contextmenu del movil: solo una vez
+                closeMovePop();
+                lpOpenedAt = Date.now();
+                lpGuardUntil = Date.now() + 450;
+                lpOrigin = lpDown ? { id: lpLastId, pending: true } : null;
+                try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) { }
+                const root = document.createElement('div'); root.className = 'cl-lp';
+                try {
+                    const host = document.querySelector('.chat-fullscreen') || document.body;
+                    const cs = getComputedStyle(host);
+                    ['--c-surface', '--c-text', '--c-muted', '--c-border', '--c-bg', '--c-blue', '--c-tint', '--c-hover', '--c-press', '--c-badge', '--c-navy', '--c-field', '--c-shadow'].forEach((v) => { const val = cs.getPropertyValue(v); if (val) root.style.setProperty(v, val.trim()); });
+                    const surf = (cs.getPropertyValue('--c-surface') || '#fff').trim();
+                    // la capa necesita un fondo opaco (la superficie normal es algo transparente)
+                    root.style.setProperty('--lp-solid', surf.replace(/rgba\(([^)]*),\s*[\d.]+\s*\)/i, 'rgb($1)'));
+                    root.style.color = (cs.getPropertyValue('--c-text') || '').trim() || '';
+                } catch (e) { }
+                const dim = document.createElement('div'); dim.className = 'cl-lp-dim';
+                dim.addEventListener('click', () => { if ((lpOrigin && lpOrigin.pending) || Date.now() < lpGuardUntil) return; closeMovePop(); });
+                root.appendChild(dim);
+                let rect = null;
+                if (row && row.getBoundingClientRect) {
+                    rect = row.getBoundingClientRect();
+                    const clone = row.cloneNode(true); clone.classList.add('cl-lp-clone'); clone.removeAttribute('data-id'); clone.tabIndex = -1;
+                    clone.style.left = rect.left + 'px'; clone.style.top = rect.top + 'px'; clone.style.width = rect.width + 'px'; clone.style.height = rect.height + 'px';
+                    root.appendChild(clone);
+                }
+                const name = SeeYouHTML.dec(convName(item));
+                const menu = document.createElement('div'); menu.className = 'cl-lp-menu'; menu.setAttribute('role', 'menu');
+                const rows = [];
+                rows.push(['pin', item.pinned ? LP.unpin : LP.pin, item.pinned ? CT('cm_unpin', 'Quitar de fijados') : CT('cm_pin', 'Fijar chat'), false]);
+                rows.push(['mute', item.muted ? LP.bell : LP.bellOff, item.muted ? CT('cm_unmute', 'Activar sonido') : CT('cm_mute', 'Silenciar'), false]);
+                if (!item.isGroup && (window.allConversations || []).some((c) => c && c.foldersEnabled)) {
+                    rows.push(['move', LP.folder, item.folder === 'general' ? CT('ch_move_main', 'Mover a Principal') : CT('ch_move_general', 'Mover a General'), false]);
+                }
+                if (!item.isGroup) {
+                    rows.push(['block', LP.ban, CT('tic_block', 'Bloquear'), false]);
+                    rows.push(['delete', LP.trash, CT('cm_delete', 'Eliminar chat'), true]);
+                } else rows.push(['leave', LP.leave, CT('cm_leave', 'Salir del grupo'), true]);
+                menu.innerHTML = rows.map(([k, ic, t, danger]) => `<button type="button" role="menuitem" data-k="${k}"${danger ? ' class="danger"' : ''}>${ic}<span>${lpEsc(t)}</span></button>`).join('');
+                root.appendChild(menu);
+                document.body.appendChild(root);
+                document.addEventListener('keydown', lpKey, true);
+                // Posicion: debajo del chat; si no cabe, encima
+                const mw = menu.offsetWidth, mh = menu.offsetHeight, vw = window.innerWidth, vh = window.innerHeight;
+                const baseX = rect ? rect.left : (x || 16), baseY = rect ? rect.bottom + 8 : (y || 16);
+                let top = baseY + mh > vh - 12 ? (rect ? rect.top - mh - 8 : vh - mh - 12) : baseY;
+                menu.style.left = Math.max(12, Math.min(baseX, vw - mw - 12)) + 'px';
+                menu.style.top = Math.max(12, top) + 'px';
+
+                menu.addEventListener('click', async (e) => {
+                    const b = e.target.closest('button'); if (!b) return;
+                    const k = b.dataset.k;
+                    if (k === 'pin') { closeMovePop(); return lpTogglePin(item); }
+                    if (k === 'move') { closeMovePop(); return lpMoveFolder(item); }
+                    if (k === 'mute') {
+                        if (item.muted) { closeMovePop(); return lpSetMute(item, 'off'); }
+                        const pick = await lpMuteSheet(root, item); closeMovePop();
+                        if (pick) lpSetMute(item, pick);
+                        return;
+                    }
+                    if (k === 'block') {
+                        const ok = await lpDialog(root, { icon: LP.ban, danger: true, title: CT('tic_confirm_block_title', '¿Bloquear a {{name}}?', { name }), body: CT('tic_confirm_block_text', 'No podrá ver tus Tics, escribirte ni enviarte solicitudes de amistad, y dejaréis de ser amigos. No se le avisa. Puedes desbloquearle cuando quieras desde tu perfil → Usuarios bloqueados.'), ok: CT('tic_block', 'Bloquear') });
+                        closeMovePop();
+                        if (!ok) return;
+                        const r = await lpApi('POST', '/api/blocks', { blockerId: String(userPhoneId), blockedId: String(item.id) });
+                        if (r.ok) { lpRemove(item); showToast(CT('tic_blocked_user', 'Has bloqueado a {{name}}', { name })); loadChatList({ quiet: true }); }
+                        else showToast(CT('tic_block_failed', 'No se pudo bloquear'));
+                        return;
+                    }
+                    if (k === 'delete') {
+                        const ok = await lpDialog(root, { icon: LP.trash, danger: true, title: CT('cm_del_title', '¿Eliminar el chat con {{name}}?', { name }), body: CT('cm_del_body', 'Se borra de tu lista y de tu historial. Solo para ti: la otra persona conserva la conversación. Si te escribe, el chat vuelve a aparecer.'), ok: CT('cm_del_ok', 'Eliminar') });
+                        closeMovePop();
+                        if (!ok) return;
+                        const r = await lpApi('POST', '/api/chat/conversation/clear', { peerId: String(item.id) });
+                        if (r.ok) { lpRemove(item); showToast(CT('cm_deleted', 'Chat eliminado')); }
+                        else showToast(CT('cm_del_fail', 'No se pudo eliminar el chat'));
+                        return;
+                    }
+                    if (k === 'leave') {
+                        const ok = await lpDialog(root, { icon: LP.leave, danger: true, title: CT('cm_leave_title', '¿Salir del grupo {{name}}?', { name }), body: CT('cm_leave_body', 'Dejarás de recibir sus mensajes y desaparecerá de tu lista.'), ok: CT('cm_leave_ok', 'Salir') });
+                        closeMovePop();
+                        if (!ok) return;
+                        const r = await lpApi('DELETE', `/api/groups/${encodeURIComponent(String(item.id))}/leave`, { userId: String(userPhoneId) });
+                        if (r.ok) { lpRemove(item); showToast(CT('ch_t_left', 'Abandonaste el grupo')); }
+                        else showToast(CT('ch_t_leave_err', 'Error al abandonar'));
+                    }
+                });
+                // Cualquier cancelar de un dialogo o de la hoja cierra la capa
+                root.addEventListener('click', (e) => { const n = e.target.closest('[data-a="no"]'); if (n) closeMovePop(); });
             }
             function buildRow(item) {
                 const name = convName(item);
@@ -2236,18 +2469,18 @@
 
                 const row = document.createElement('button');
                 row.type = 'button';
-                row.className = `chat-row${unread ? ' unread' : ''}`;
+                row.className = `chat-row${unread ? ' unread' : ''}${item.pinned ? ' pinned' : ''}${item.muted ? ' muted' : ''}`;
                 row.dataset.id = item.id;
                 row.dataset.group = item.isGroup ? '1' : '0';
-                row.setAttribute('aria-label', `${name}${unread ? `, ${unread} sin leer` : ''}`);
+                row.setAttribute('aria-label', `${name}${unread ? `, ${unread} sin leer` : ''}${item.pinned ? `, ${CT('cm_pinned_label', 'fijado')}` : ''}${item.muted ? `, ${CT('cm_muted_label', 'silenciado')}` : ''}`);
                 let pressTimer = null, longDone = false, px = 0, py = 0;
                 row.addEventListener('click', (e) => { if (longDone) { longDone = false; e.preventDefault(); return; } openConversation(item); });
-                row.addEventListener('contextmenu', (e) => { e.preventDefault(); openMovePop(item, e.clientX, e.clientY); });
+                row.addEventListener('contextmenu', (e) => { e.preventDefault(); openMovePop(item, e.clientX, e.clientY, row); });
                 row.addEventListener('pointerdown', (e) => {
                     if (e.pointerType === 'mouse') return;
                     px = e.clientX; py = e.clientY; longDone = false;
                     clearTimeout(pressTimer);
-                    pressTimer = setTimeout(() => { longDone = true; openMovePop(item, px, py); }, 520);
+                    pressTimer = setTimeout(() => { longDone = true; openMovePop(item, px, py, row); }, 480);
                 });
                 ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => row.addEventListener(ev, () => clearTimeout(pressTimer)));
                 row.addEventListener('pointermove', (e) => { if (Math.abs(e.clientX - px) > 10 || Math.abs(e.clientY - py) > 10) clearTimeout(pressTimer); });
@@ -2266,6 +2499,7 @@
                 if (!item.isGroup && item.verificado) top.insertAdjacentHTML('beforeend', CONFIG.getVerifiedBadge(15));
                 if (item.isGroup) top.insertAdjacentHTML('beforeend', `<span class="chip group">${CT('ch_tab_group', 'Grupo')}</span>`);
                 if (streak > 0) top.insertAdjacentHTML('beforeend', `<span class="chip streak" title="${CT('ch_streak_title', 'Racha de {{n}} {{u}}', { n: streak, u: streak === 1 ? CT('ch_day_one', 'día') : CT('ch_day_many', 'días') })}">${icon('flame')}${streak}</span>`);
+                if (item.muted) top.insertAdjacentHTML('beforeend', `<span class="cl-flag mute" title="${CT('cm_muted_label', 'Silenciado')}">${LP.bellOff}</span>`);
                 if (!pv.placeholder && item.lastTimestamp) {
                     const time = document.createElement('span');
                     time.className = 'time';
@@ -2300,6 +2534,7 @@
                     bottom.appendChild(badge);
                 }
 
+                if (item.pinned) bottom.insertAdjacentHTML('beforeend', `<span class="cl-flag pin" title="${CT('cm_pinned_label', 'Fijado')}">${LP.pin}</span>`);
                 col.appendChild(top);
                 col.appendChild(bottom);
                 row.appendChild(col);
@@ -2381,7 +2616,7 @@
                 try {
                     const res = await fetch(`${API()}/api/chat/conversations/${encodeURIComponent(userPhoneId)}`);
                     if (res.ok) {
-                        window.allConversations = await res.json();
+                        window.allConversations = lpApplyPending(await res.json());
                     } else {
                         // Alternativa: amigos + grupos
                         const [friendsRes, groupsRes] = await Promise.all([

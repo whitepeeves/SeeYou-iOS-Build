@@ -1695,12 +1695,27 @@
         vignette(w, h, theme.to);
         ctx.restore();
     }
+    // Guarda la imagen: en la web como descarga, en la app en la galeria (js/native_save.js).
+    // Devuelve una promesa con { ok, how }; el aviso de "Descargado" solo sale si de verdad se ha guardado.
     function triggerBlobDownload(blob, filename) {
+        if (window.SeeYouSave && window.SeeYouSave.image) return window.SeeYouSave.image(blob, filename);
         var url = URL.createObjectURL(blob);
         var a = document.createElement('a');
         a.href = url; a.download = filename;
         document.body.appendChild(a); a.click();
         setTimeout(function () { document.body.removeChild(a); URL.revokeObjectURL(url); }, 2000);
+        return Promise.resolve({ ok: true, how: 'download' });
+    }
+    function reportSave(r) {
+        if (r && r.ok) {
+            toastMsg(r.how === 'gallery'
+                ? CONFIG.translate('tic_saved_gallery', 'Guardado en tu galería')
+                : CONFIG.translate('tic_download_done', '¡Descargado!'));
+        } else if (r && r.cancelled) {
+            /* el usuario cerro el menu de compartir: no se avisa de error */
+        } else {
+            toastMsg(CONFIG.translate('tic_save_denied', 'No se pudo guardar. Revisa el permiso de Fotos de SeeYou en los ajustes del móvil'));
+        }
     }
     function loadImageFromBlob(blob) {
         return new Promise(function (resolve, reject) {
@@ -1728,8 +1743,7 @@
                 c.toBlob(function (outBlob) {
                     URL.revokeObjectURL(res.url);
                     if (!outBlob) { toastMsg(CONFIG.translate('tic_download_failed', 'No se pudo descargar este Tic')); return; }
-                    triggerBlobDownload(outBlob, 'seeyou-tic-' + pub.id + '.jpg');
-                    toastMsg(CONFIG.translate('tic_download_done', '¡Descargado!'));
+                    triggerBlobDownload(outBlob, 'seeyou-tic-' + pub.id + '.jpg').then(reportSave);
                 }, 'image/jpeg', 0.92);
             } else {
                 openThemedDownloadEditor(pub, res);
@@ -1838,8 +1852,7 @@
                 URL.revokeObjectURL(res.url);
                 ov.remove();
                 if (!outBlob) { toastMsg(CONFIG.translate('tic_download_failed', 'No se pudo descargar este Tic')); return; }
-                triggerBlobDownload(outBlob, 'seeyou-tic-' + pub.id + '-tema.jpg');
-                toastMsg(CONFIG.translate('tic_download_done', '¡Descargado!'));
+                triggerBlobDownload(outBlob, 'seeyou-tic-' + pub.id + '-tema.jpg').then(reportSave);
             }, 'image/jpeg', 0.92);
         };
     }
