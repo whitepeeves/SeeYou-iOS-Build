@@ -60,6 +60,9 @@
             openComments.style.display = 'none';
             return true;
         }
+        // Tic abierto desde la cuadricula "Mis Tics recientes" o desde el archivo por fecha/lugar:
+        // atras vuelve a la cuadricula (o al archivo) en vez de saltar a Inicio.
+        if (window.TicsArchive && typeof window.TicsArchive.closeTop === 'function' && window.TicsArchive.closeTop()) return true;
         return false;
     }
 

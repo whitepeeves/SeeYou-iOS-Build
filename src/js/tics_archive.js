@@ -642,6 +642,13 @@
 
     function invalidate() { summaryCache = {}; }
 
+    // Boton "atras" del movil: cierra primero el Tic abierto (vuelve a la cuadricula o al archivo) y despues el archivo.
+    function closeTop() {
+        if (arc && arc.viewer && !arc.viewer.hidden) { closeViewer(); return true; }
+        if (arc && arc.root && !arc.root.hidden) { close(); return true; }
+        return false;
+    }
+
     // Abre el visor de un unico Tic (usado por la rejilla de "Tics recientes" del perfil)
     // sin mostrar detras el panel completo del archivo por fecha/lugar.
     function openOne(id, opts) {
@@ -672,6 +679,7 @@
         open: open,
         openOne: openOne,
         close: close,
+        closeTop: closeTop,
         refresh: refresh,
         invalidate: invalidate,
         thumbUrl: thumbUrl,
