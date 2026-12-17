@@ -320,12 +320,20 @@ document.addEventListener('DOMContentLoaded', () => {
         async function tryLoginWithUrl(serverUrl) {
             const fp = localStorage.getItem('seeYou_device_fingerprint') || `${navigator.userAgent || ''}||${navigator.platform || ''}`;
             try { if (!localStorage.getItem('seeYou_device_fingerprint')) localStorage.setItem('seeYou_device_fingerprint', fp); } catch (e) { /* sin storage: se recalcula cada vez, no es grave */ }
-            const response = await fetch(`${serverUrl}/api/login`, {
+            // Conexión lenta: a los 15 s se avisa y a los 60 s se corta con un mensaje claro (antes no había límite ni aviso).
+            const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+            const slowTimer = setTimeout(() => showToast(CONFIG.translate('lg_slow', 'La conexión va lenta. Seguimos intentándolo…')), 15000);
+            const hardTimer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (e) { } }, 60000) : null;
+            let response;
+            try {
+              response = await fetch(`${serverUrl}/api/login`, {
                 method: 'POST',
+                signal: ctrl ? ctrl.signal : undefined,
                 headers: { 'Content-Type': 'application/json' },
                 credentials: 'include',
                 body: JSON.stringify({ identifier: loginIdentifier, contrasena, deviceFingerprint: fp, remember: isRemember(), allowCookies: localStorage.getItem('seeYou_cookie_consent') === 'accepted' })
-            });
+              });
+            } finally { clearTimeout(slowTimer); if (hardTimer) clearTimeout(hardTimer); }
             // La respuesta puede no ser JSON (p. ej. un 429 "rate limited" del servidor saturado)
             const raw = await response.text();
             let data = {};
@@ -411,6 +419,11 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         } catch (error) {
             console.error('[SeeYou] login fetch error', error);
+            if (error && error.name === 'AbortError') {
+                // Se cortó por tardar demasiado: no es contraseña incorrecta ni hay que tocar el servidor guardado.
+                showToast(CONFIG.translate('lg_timeout', 'Tardó demasiado en responder. Revisa tu conexión y vuelve a intentarlo: tu contraseña no se ha comprobado.'));
+                return;
+            }
             CONFIG.setServerUrl(CONFIG.DEFAULT_SERVER_URL);
             showForceLocalPanel();
         }

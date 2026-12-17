@@ -139,3 +139,7 @@ body[data-theme="dark"] .mv-day, body[data-theme="blue"] .mv-day { background: #
 body.mv-in-feed .mv-top, body.mv-in-feed .mv-side, body.mv-in-feed .mv-fab, body.mv-in-feed .mv-date,
 body.mv-in-feed .mv-card, body.mv-in-feed .mv-toast, body.mv-in-feed .mv-sheet, body.mv-in-feed #map-tour-button { visibility: hidden; opacity: 0; pointer-events: none; }
 .mv-sheet-panel { overscroll-behavior: contain; touch-action: pan-y; }
+
+/* Con un Tic abierto (tarjeta del mapa o visor del Tic) se ocultan los botones del mapa; vuelven al cerrarlo. */
+body.mv-card-open .mv-top, body.mv-card-open .mv-side, body.mv-card-open .mv-fab, body.mv-card-open #map-tour-button,
+body.mv-tic-open .mv-top, body.mv-tic-open .mv-side, body.mv-tic-open .mv-fab, body.mv-tic-open .mv-date, body.mv-tic-open #map-tour-button { visibility: hidden; opacity: 0; pointer-events: none; }

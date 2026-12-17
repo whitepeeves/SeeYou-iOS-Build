@@ -11,7 +11,7 @@
         content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>SeeYou</title>
     <link rel="stylesheet" href="style.css?v=6">
-    <script src="js/palette.js?v=2"></script>
+    <script src="js/palette.js?v=3"></script>
     <script src="js/banner_mask.js?v=5"></script>
     <link rel="icon" type="image/png" href="favicon.png">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -26,7 +26,7 @@
     </style>
     <link rel="stylesheet" href="css/tics.css?v=19">
     <link rel="stylesheet" href="css/tic_viewer.css?v=21">
-    <link rel="stylesheet" href="css/map_v2.css?v=3">
+    <link rel="stylesheet" href="css/map_v2.css?v=4">
     <script defer src="js/native_save.js?v=1"></script>
     <script defer src="js/tics_ui.js?v=61"></script>
     <script defer src="js/tic_viewer.js?v=14"></script>
@@ -2891,7 +2891,7 @@
     <script src="js/location_manager.js?v=1"></script>
     <script src="js/map_layers_manager.js?v=2"></script>
     <script src="js/map_warmup.js?v=2"></script>
-    <script src="js/map_v2.js?v=3"></script>
+    <script src="js/map_v2.js?v=4"></script>
     <script src="js/gps_calibrator.js?v=1"></script>
     <script src="js/road_snapper.js?v=2"></script>
     <script src="js/daily_themes.js?v=7"></script>
@@ -3152,13 +3152,11 @@
             <div id="main-map" style="width:100%; height:100%; z-index:1;"></div>
             <div id="mv-shade" aria-hidden="true"></div>
             <div class="mv-top">
-                <button type="button" class="mv-btn" onclick="navigate('inicio')" title="Volver a Inicio" data-i18n-title="hm_back_home" aria-label="Volver a Inicio" data-i18n-aria-label="hm_back_home"><span class="material-icons-outlined">arrow_back</span></button>
                 <div class="mv-seg" role="group" aria-label="Vista del mapa">
                     <button type="button" data-view="globe" class="on" aria-pressed="true" data-i18n="mv_view_globe">Globo</button>
                     <button type="button" data-view="flat" aria-pressed="false" data-i18n="mv_view_flat">Plano</button>
                     <button type="button" data-view="sat" aria-pressed="false" data-i18n="mv_view_sat">Satélite</button>
                 </div>
-                <span class="mv-spacer" aria-hidden="true"></span>
             </div>
             <div class="mv-side">
                 <button type="button" class="mv-btn" id="mv-btn-sheet" title="Capas y filtros" aria-label="Capas y filtros"><span class="material-icons-outlined">layers</span></button>
@@ -6165,7 +6163,7 @@
             const saved = localStorage.getItem('seeYou_theme') || 'light';
             const themeButtons = document.querySelectorAll('.theme-option');
             themeButtons.forEach(btn => {
-                btn.onclick = () => setAppTheme(btn.dataset.theme);
+                btn.onclick = () => { setAppTheme(btn.dataset.theme); try { if (window.SeeYouPalette && SeeYouPalette.setTheme) SeeYouPalette.setTheme(btn.dataset.theme); } catch (e) { } };
             });
             setAppTheme(saved);
         }
@@ -11235,7 +11233,12 @@
                     return c;
                 };
             }
-            window.TicsArchive.openOne(photo.id, Object.assign(base, opts || {}));
+            // Mientras se ve un Tic del mapa se ocultan los botones del mapa (clase en body); se quita al cerrar el Tic.
+            document.body.classList.add('mv-tic-open');
+            const prevOnClose = opts && opts.onClose;
+            window.TicsArchive.openOne(photo.id, Object.assign(base, opts || {}, {
+                onClose: () => { document.body.classList.remove('mv-tic-open'); if (typeof prevOnClose === 'function') prevOnClose(); }
+            }));
         }
 
         function showMapPhotoDetails(photo) {

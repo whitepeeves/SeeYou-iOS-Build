@@ -95,8 +95,75 @@
         toast(clusterOn ? T('mv_cluster_on', 'Tics cercanos agrupados') : T('mv_cluster_off', 'Agrupación desactivada'));
     }
 
+    // Tics del feed + Tics con ubicacion de TODOS tus amigos (pedidos aparte): antes el mapa solo conocia lo que ya estaba en la primera pagina del feed.
+    var friendExtra = [], friendExtraAt = 0, friendExtraLoading = false;
+    function mapSource() {
+        var base = window.feedPhotos || window.ticPhotos || [];
+        if (!friendExtra.length) return base;
+        var seen = {}; base.forEach(function (p) { if (p && p.id != null) seen[String(p.id)] = 1; });
+        return base.concat(friendExtra.filter(function (p) { return !seen[String(p.id)]; }));
+    }
+    function mapFriendPhoto(up) {
+        if (!up || up.hidden || up.isHidden) return null;
+        var base = String((window.CONFIG && CONFIG.API_BASE_URL) || window.location.origin).replace(/\/$/, '');
+        var img = up.data || up.imageUrl || up.imgUrl || '';
+        if (typeof img !== 'string') img = '';
+        if (img && img.indexOf('http') !== 0 && img.indexOf('data:') !== 0) img = base + '/' + img.replace(/^\/?/, '');
+        var md = up.metadata || {};
+        var l = null;
+        try { l = (window.normalizePublicationLocation && window.normalizePublicationLocation(up.location)) || (window.normalizePublicationLocation && window.normalizePublicationLocation({ lat: md.latitude, lng: md.longitude })) || null; } catch (e) { }
+        if (!l) return null;
+        var uid = up.userId || up.user_id || '';
+        return {
+            id: up.id, imgUrl: img, originalImageUrl: up.originalImageUrl || up.original_image_url || up.data || up.imageUrl || up.imgUrl || '',
+            videoUrl: up.videoUrl || '', author: up.author || up.username || up.name || up.usuario || uid,
+            authorAvatar: up.foto || up.avatar || up.userAvatar || up.authorAvatar || '', verified: !!(up.verificado || up.verified),
+            caption: up.caption || '', metadata: md, location: l,
+            date: (up.createdAt || up.date) ? new Date(up.createdAt || up.date) : null,
+            photoDate: up.customDate || md.dateTimeOriginal || null, themeDate: up.themeDate || null,
+            userId: uid, source: 'friend', type: String(up.type || 'tic').toLowerCase(),
+            likes: Array.isArray(up.likes) ? up.likes : [], comments: Array.isArray(up.comments) ? up.comments : [],
+            visibility: up.visibility || 'public', viewers: Array.isArray(up.viewers) ? up.viewers : []
+        };
+    }
+    var friendList = [];
+    function loadFriendList() {
+        var uid = ''; try { uid = localStorage.getItem('current_user_id') || ''; } catch (e) { }
+        if (!uid || typeof fetch !== 'function') return;
+        var base = String((window.CONFIG && CONFIG.API_BASE_URL) || window.location.origin).replace(/\/$/, '');
+        fetch(base + '/api/friends/' + encodeURIComponent(uid), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : []; }).then(function (a) {
+            if (!Array.isArray(a)) return;
+            friendList = a.filter(function (f) { return f && f.id != null; }).map(function (f) { return { id: String(f.id), name: f.name || f.username || '', avatar: f.avatar || f.foto || '' }; });
+            try { renderFriends(); } catch (e) { }
+        }).catch(function () { });
+    }
+    function loadFriendTics(force) {
+        if (friendExtraLoading) return;
+        if (!force && friendExtraAt && Date.now() - friendExtraAt < 5 * 60 * 1000) return;
+        var uid = ''; try { uid = localStorage.getItem('current_user_id') || ''; } catch (e) { }
+        if (!uid || typeof fetch !== 'function') return;
+        friendExtraLoading = true;
+        var base = String((window.CONFIG && CONFIG.API_BASE_URL) || window.location.origin).replace(/\/$/, '');
+        var acc = [], pages = 0;
+        (function next(cursor) {
+            var url = base + '/api/publicaciones/following/' + encodeURIComponent(uid) + '?scope=friends&limit=50' + (cursor ? '&before=' + encodeURIComponent(cursor) : '');
+            fetch(url, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); }).then(function (d) {
+                (Array.isArray(d && d.publications) ? d.publications : []).forEach(function (u) { var m = mapFriendPhoto(u); if (m) acc.push(m); });
+                pages++;
+                if (d && d.next && pages < 6) return next(d.next);
+                finish(true);
+            }).catch(function () { finish(acc.length > 0); });
+        })(null);
+        function finish(ok) {
+            friendExtraLoading = false;
+            if (!ok) return;   // si fallo del todo, se reintenta la proxima vez que se abra el mapa
+            friendExtra = acc; friendExtraAt = Date.now();
+            try { if (ready) render(); } catch (e) { }
+        }
+    }
+
     function filteredPhotos() {
-        var src = window.feedPhotos || window.ticPhotos || [];
+        var src = mapSource();
         var out = src.filter(function (p) { return p && !p.hidden && !p.isHidden && loc(p) && (p.imgUrl || p.originalImageUrl); });
         try {
             if (mapOnlyMe) out = out.filter(isMine);
@@ -690,7 +757,7 @@
     function renderFriends() {
         var box = $('mv-friends'); if (!box) return;
         var users = new Map();
-        (window.feedPhotos || window.ticPhotos || []).forEach(function (p) {
+        mapSource().forEach(function (p) {
             if (!p || p.hidden || p.isHidden || !loc(p)) return;
             var k = userKey(p);
             if (!users.has(k)) users.set(k, { key: k, name: k === 'me' ? T('mv_me', 'Yo') : (p.author || T('mv_user', 'Usuario')), avatar: p.authorAvatar || (k === 'me' ? localStorage.getItem('current_user_foto') : ''), n: 0 });
@@ -713,6 +780,17 @@
             return '<button type="button" class="mm-user' + (on ? ' on' : '') + '" data-mu="' + esc(u.key) + '"><span class="av">' + (src ? '<img src="' + esc(src) + '" alt="" loading="lazy" onerror="this.remove()">' : esc((u.name || '?').trim().charAt(0).toUpperCase())) + '</span>' +
                 '<span class="nm">' + esc(u.name) + '<small>' + u.n + ' Tics</small></span><span class="ck"><span class="material-icons-outlined" style="font-size:16px">check</span></span></button>';
         }).join('') + '</div>';
+        if (list.length && friendList.length) {
+            var present = {}; list.forEach(function (u) { present[u.key] = 1; });
+            var missing = friendList.filter(function (f) { return !present[f.id] && !(window.isOwnUserId && window.isOwnUserId(f.id)); });
+            if (missing.length) {
+                html += '<div class="mm-note" style="font:600 12px Inter,system-ui,sans-serif;color:#5C6F88;padding:10px 4px 4px">' + esc(missing.length + ' ' + T('mv_no_loc_friends', 'amigos sin Tics con ubicación')) + '</div><div class="mm-list">' + missing.map(function (f) {
+                    var src = avatarSrc(f.avatar);
+                    return '<div class="mm-user" style="opacity:.5;pointer-events:none"><span class="av">' + (src ? '<img src="' + esc(src) + '" alt="" loading="lazy" onerror="this.remove()">' : esc((f.name || '?').charAt(0).toUpperCase())) + '</span>' +
+                        '<span class="nm">' + esc(f.name || T('mv_user', 'Usuario')) + '<small>' + esc(T('mv_no_loc', 'Sin Tics con ubicación')) + '</small></span></div>';
+                }).join('') + '</div>';
+            }
+        }
         box.innerHTML = html;
     }
     function onFriendsClick(e) {
@@ -951,8 +1029,15 @@
         if (section === 'actividades-map') {
             measureNav(); setTimeout(measureNav, 300);
             if (pendingView && ready) { var pv = pendingView; pendingView = null; setView(pv); }
+            try { if (V && V.entities) V.entities.show = true; } catch (e) { }
+            loadFriendTics(false); loadFriendList();
         } else {
             stopWatch(); closeSheet(); closeCard(true);
+            // Al irse a Inicio/otra pestaña: se cierra el Tic abierto desde el mapa, se restaura la interfaz y los Tics dejan de dibujarse.
+            try { if (document.body.classList.contains('mv-tic-open') && window.TicsArchive && TicsArchive.closeTop) TicsArchive.closeTop(); } catch (e) { }
+            document.body.classList.remove('mv-tic-open', 'mv-in-feed');
+            try { if (feedWatch) { feedWatch.disconnect(); feedWatch = null; } } catch (e) { }
+            try { if (V && V.entities) V.entities.show = false; } catch (e) { }
         }
     }
 

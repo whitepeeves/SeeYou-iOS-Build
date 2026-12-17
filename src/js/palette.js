@@ -54,8 +54,30 @@
             location.reload();
         });
     }
-    window.SeeYouPalette = { presets: PRESETS, get: load, set: set, isActive: function () { return !!load(); } };
-    document.addEventListener('DOMContentLoaded', function () { setTimeout(sync, 400); });
+    // Tema claro / oscuro / azul: tambien en la cuenta, para que se vea igual en la app y en la web.
+    function remoteTheme(method, body) {
+        var base = apiBase();
+        if (!base || !me() || typeof fetch !== 'function') return Promise.resolve(null);
+        var opts = { method: method, headers: { 'Content-Type': 'application/json' }, cache: 'no-store' };
+        if (body) opts.body = JSON.stringify(body);
+        return fetch(base + '/api/me/theme', opts).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+    }
+    function setTheme(t) { return remoteTheme('PUT', { theme: t }); }
+    function syncTheme() {
+        try { if (sessionStorage.getItem('seeYou_theme_synced') === me()) return; } catch (e) { }
+        remoteTheme('GET').then(function (d) {
+            if (!d) return;
+            try { sessionStorage.setItem('seeYou_theme_synced', me()); } catch (e) { }
+            var srv = d.theme, loc = 'light';
+            try { loc = localStorage.getItem('seeYou_theme') || 'light'; } catch (e) { }
+            if (!srv) { if (loc !== 'light') setTheme(loc); return; }   // primera vez: se sube el que ya tenia
+            if (srv === loc) return;
+            try { localStorage.setItem('seeYou_theme', srv); } catch (e) { }
+            location.reload();
+        });
+    }
+    window.SeeYouPalette = { presets: PRESETS, get: load, set: set, setTheme: setTheme, isActive: function () { return !!load(); } };
+    document.addEventListener('DOMContentLoaded', function () { setTimeout(sync, 400); setTimeout(syncTheme, 600); });
 
     var pal = load();
     if (!pal) return;

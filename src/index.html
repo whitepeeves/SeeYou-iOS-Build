@@ -94,7 +94,7 @@
                     <span class="material-icons-outlined">lock</span>
                     <div class="field-container">
                         <div class="password-input-wrap">
-                            <input type="password" id="password" name="password" placeholder=" " autocomplete="current-password" required>
+                            <input type="password" id="password" name="password" placeholder=" " autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required>
                             <label for="password" data-i18n="password_label">Contraseña</label>
                             <button type="button" class="toggle-password" data-target="password" aria-label="Mostrar contraseña" data-i18n-aria-label="show_password">
                                 <span class="material-icons-outlined">visibility_off</span>
@@ -230,7 +230,7 @@
     <script src="js/geo_lang.js?v=2"></script>
     <script src="js/countries.js?v=6"></script>
     <script src="js/local_db.js?v=1"></script>
-    <script src="js/login_script.js?v=14"></script>
+    <script src="js/login_script.js?v=15"></script>
     <script>
         (async function initializeLoginLanguage() {
             if (typeof CONFIG !== 'undefined' && typeof CONFIG.initLanguage === 'function') {
