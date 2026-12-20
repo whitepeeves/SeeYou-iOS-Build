@@ -233,7 +233,7 @@
             if (!themeObj && typeof getDailyThemeForDate === 'function' && p.date) themeObj = getDailyThemeForDate(new Date(p.date));
         } catch (e) { }
         var themeFull = themeObj && themeObj.theme ? themeObj.theme : '';
-        var themePreview = themeFull.length > 46 ? themeFull.slice(0, 46).replace(/\s+\S*$/, '') + '…' : themeFull;
+        var themePreview = (!opts.fullTheme && themeFull.length > 46) ? themeFull.slice(0, 46).replace(/\s+\S*$/, '') + '…' : themeFull;
         var themeChip = themeFull ? '<button type="button" class="tic-theme" data-act="theme" data-theme-full="' + esc(themeFull) + '">' + ICON.theme + '<em data-role="theme-preview">' + esc(themePreview) + '</em></button>' : '';
         var feed = !!opts.feed; // visor a pantalla completa: mismo contenido, otra disposicion (ver css/tic_viewer.css)
         // Si la foto es antigua (se publicó hoy pero se hizo otro día), se enseña cuándo se hizo de verdad.

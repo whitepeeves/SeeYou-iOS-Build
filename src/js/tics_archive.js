@@ -84,6 +84,21 @@
         '.tarc-empty{padding:40px 12px;text-align:center;color:#667085;font-size:14.5px;line-height:1.5}' +
         '.tarc-viewer{position:fixed;inset:0;z-index:20100;background:rgba(15,23,42,.88);backdrop-filter:blur(4px);overflow-y:auto;padding:64px 0 32px;-webkit-overflow-scrolling:touch}' +
         '.tarc-viewer[hidden]{display:none}' +
+        // Previsualizacion de un Tic (boceto B): cabecera con tema debajo del nombre (sin puntos suspensivos) y fecha debajo, foto con margen, acciones en una fila.
+        '.tarc-viewer .tic-card{margin:0 14px;border-radius:20px;overflow:hidden}' +
+        '.tarc-viewer .tic-head{padding:12px 14px 10px;gap:10px;align-items:flex-start}' +
+        '.tarc-viewer .tic-avatar{width:38px;height:38px}' +
+        '.tarc-viewer .tic-name{font-size:15.5px}' +
+        '.tarc-viewer .tic-sub{flex-direction:column;align-items:flex-start;gap:2px;font-size:11.5px;margin-top:3px}' +
+        '.tarc-viewer .tic-sub .tic-dot{display:none}' +
+        '.tarc-viewer .tic-theme{align-items:flex-start;gap:5px;font-size:13px;font-weight:600;line-height:1.3;color:#8A6A12;text-align:left}' +
+        '.tarc-viewer .tic-theme svg{width:13px;height:13px;margin-top:2px}' +
+        '.tarc-viewer .tic-theme em{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}' +
+        '.tarc-viewer .tic-theme-full{display:none}' +
+        '.tarc-viewer .tic-media{margin:0 8px;border-radius:14px}' +
+        '.tarc-viewer .tic-actions{gap:18px;padding:10px 18px 12px}' +
+        '.tarc-viewer .tic-act svg{width:25px;height:25px}' +
+        '.tarc-viewer .tic-likes-line{display:none}' +
         '.tarc-viewer-close{position:fixed;top:14px;right:14px;z-index:20101;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#1B3A5C;font-size:26px;line-height:1;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.25)}';
 
     function injectStyle() {
@@ -598,7 +613,7 @@
 
     // ---- visor de un Tic completo (se descarga solo al abrirlo)
     function viewerCard(raw) {
-        return global.SocialUI.ticCardHTML(arc.opts.toCard(raw), { eager: true });
+        return global.SocialUI.ticCardHTML(arc.opts.toCard(raw), { eager: true, fullTheme: true });
     }
     function openViewer(id) {
         var vbody = arc.viewer.querySelector('[data-el="vbody"]');
