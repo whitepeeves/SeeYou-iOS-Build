@@ -27508,7 +27508,8 @@ const CONFIG = {
             var keep = {};
             for (var i = 0; i < localStorage.length; i++) {
                 var k = localStorage.key(i);
-                if (k && k.indexOf('seeYou_onboarding_seen:') === 0) keep[k] = localStorage.getItem(k);
+                // El consentimiento de cookies es del dispositivo, no de la cuenta: se conserva al cerrar sesion para no volver a pedirlo.
+                if (k && (k.indexOf('seeYou_onboarding_seen:') === 0 || k === 'seeYou_cookie_consent' || k === 'seeyou_cookie_consent')) keep[k] = localStorage.getItem(k);
             }
             localStorage.clear();
             Object.keys(keep).forEach(function (k) { localStorage.setItem(k, keep[k]); });

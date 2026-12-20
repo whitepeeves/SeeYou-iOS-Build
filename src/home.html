@@ -2896,7 +2896,7 @@
     <script src="js/road_snapper.js?v=2"></script>
     <script src="js/daily_themes.js?v=7"></script>
     <script src="js/image_cache_manager.js?v=1"></script>
-    <script src="config.js?v=31"></script>
+    <script src="config.js?v=32"></script>
     <script src="js/back_button.js?v=4"></script>
     <script src="js/notifications_system.js?v=12"></script>
     <script src="js/notif_inbox.js?v=4" defer></script>
@@ -2974,7 +2974,7 @@
 
             function showConsentIfNeeded(){
                 try{
-                    const v = localStorage.getItem('seeYou_cookie_consent');
+                    const v = localStorage.getItem('seeYou_cookie_consent') || localStorage.getItem('seeyou_cookie_consent');
                     if (!v) { consentEl.style.display='block'; }
                 }catch(e){ consentEl.style.display='block'; }
             }
