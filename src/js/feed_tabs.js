@@ -116,6 +116,7 @@
     }
 
     function switchTab(tab) {
+        try { if (window.scrollHomeToTop) window.scrollHomeToTop(); } catch (e) { }   // al cambiar/recargar de pestaña se vuelve arriba
         var buttons = document.querySelectorAll('.feed-tab-btn');
         buttons.forEach(function (b) { b.classList.toggle('active', b.dataset.feedTab === tab); });
         activeTab = tab;

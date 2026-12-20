@@ -84,7 +84,7 @@
         var store = platform() === 'ios' ? 'Apple' : 'Google Play';
         var txt = T('pm_legal', 'SeeYou Premium es una suscripción mensual que se renueva automáticamente cada mes. El pago se carga a tu cuenta de {{s}} al confirmar la compra. Se renueva salvo que la canceles al menos 24 horas antes de que termine el periodo; puedes gestionarla o cancelarla en los ajustes de tu cuenta de {{s}}.').split('{{s}}').join(store);
         return '<p class="pm-legal" style="font-size:11.5px;line-height:1.45;opacity:.75;margin:10px 0 4px">' + esc(txt) + ' <a href="terminos.html" style="text-decoration:underline;color:inherit">' + esc(T('pm_terms', 'Términos de uso')) + '</a> · <a href="privacidad.html" style="text-decoration:underline;color:inherit">' + esc(T('pm_privacy', 'Política de privacidad')) + '</a></p>' +
-            (native ? '<button type="button" class="pm-btn ghost" id="pm-restore">' + esc(T('pm_restore', 'Restaurar compras')) + '</button>' : '');
+            (native && platform() === 'ios' ? '<button type="button" class="pm-btn ghost" id="pm-restore">' + esc(T('pm_restore', 'Restaurar compras')) + '</button>' : '');
     }
     function restore() {
         var pl = rcPlugin(); var b = document.getElementById('pm-restore');

@@ -38,9 +38,9 @@
     <script src="js/nomoney.js?v=2"></script>
     <script defer src="js/coins_ui.js?v=39"></script>
     <script defer src="js/swipe_nav.js?v=5"></script>
-    <script defer src="js/coin_shop_ui.js?v=80"></script>
+    <script defer src="js/coin_shop_ui.js?v=81"></script>
     <script defer src="js/realtime.js?v=1"></script>
-    <script defer src="js/premium_ui.js?v=10"></script>
+    <script defer src="js/premium_ui.js?v=11"></script>
     <script defer src="js/admob_ui.js?v=6"></script>
     <script defer src="js/creator_ui.js?v=5"></script>
     <script defer src="js/support_ui.js?v=3"></script>
@@ -49,7 +49,7 @@
     <script defer src="js/tic_upload.js?v=3"></script>
     <script defer src="js/theme_search.js?v=1"></script>
     <script defer src="js/outbox.js?v=2"></script>
-    <script defer src="js/feed_tabs.js?v=8"></script>
+    <script defer src="js/feed_tabs.js?v=9"></script>
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#1B3A5C">
@@ -11042,6 +11042,15 @@
             }
         }
 
+        // Sube el feed de Inicio arriba del todo, de golpe: el contenedor que se desplaza es main.main, no window.
+        window.scrollHomeToTop = function () {
+            try {
+                const m = document.querySelector('main.main');
+                if (m) { m.style.scrollBehavior = 'auto'; m.scrollTop = 0; }
+                window.scrollTo(0, 0);
+                document.documentElement.scrollTop = 0; document.body.scrollTop = 0;
+            } catch (e) { }
+        };
         function navigate(section) {
             // Pulsar Inicio estando ya en Inicio: sube arriba y refresca el feed (sin usar la copia guardada)
             if (section === 'inicio') {
@@ -11049,7 +11058,7 @@
                     const ini = document.getElementById('inicio-section');
                     const alreadyHere = ini && ini.style.display !== 'none' && getComputedStyle(ini).display !== 'none' && !document.getElementById('story-viewer-container')?.classList.contains('open');
                     if (alreadyHere) {
-                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                        window.scrollHomeToTop();   // el que se desplaza es main.main (antes se subia window y el feed se recargaba con el scroll abajo)
                         try { localStorage.removeItem(FEED_CACHE_KEY); } catch (e) { }
                         try { window.renewFeedSeed && window.renewFeedSeed(); } catch (e) { }
                         const tabBtn = document.querySelector('.feed-tab-btn.active');
