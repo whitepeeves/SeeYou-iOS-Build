@@ -739,14 +739,57 @@
             padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
             box-sizing: border-box;
         }
-        .cl-chain { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; margin-left: auto; box-sizing: border-box; }
-        .cl-chain svg { width: 16px; height: 16px; display: block; }
-        .cl-chain.pending { background: linear-gradient(135deg, #60A5FA, #2563EB); color: #fff; box-shadow: 0 0 0 3px rgba(59,130,246,.18), 0 4px 10px rgba(37,99,235,.45); animation: cl-chain-pulse 2.2s ease-in-out infinite; }
-        .cl-chain.pending svg { fill: rgba(255,255,255,.22); }
-        .cl-chain.done { background: #fff; color: #3B82F6; border: 1.5px solid #93C5FD; }
-        .cl-chain.done svg { fill: none; }
-        body[data-theme="dark"] .cl-chain.done, body[data-theme="blue"] .cl-chain.done { background: transparent; color: #93C5FD; border-color: #3B82F6; }
-        @keyframes cl-chain-pulse { 0%,100% { box-shadow: 0 0 0 3px rgba(59,130,246,.18), 0 4px 10px rgba(37,99,235,.45); } 50% { box-shadow: 0 0 0 6px rgba(59,130,246,.08), 0 4px 14px rgba(37,99,235,.55); } }
+        /* Cadena de fotos en la lista (boceto C): miniatura de la foto + insignia. Caducada: no se muestra nada. */
+        .cl-chain { position: relative; flex: none; width: 50px; height: 44px; margin-left: auto; }
+        .cl-chain img { position: absolute; object-fit: cover; background: #DDE6F3; border: 2px solid #fff; box-shadow: 0 2px 8px rgba(15,45,87,.22); }
+        .cl-chain.pending img { left: 0; top: 0; width: 42px; height: 42px; border-radius: 13px; }
+        .cl-chain.done img { width: 32px; height: 32px; border-radius: 10px; }
+        .cl-chain.done img.b { left: 0; top: 8px; }
+        .cl-chain.done img.a { left: 18px; top: 2px; }
+        .cl-chain .cc-badge { position: absolute; right: -2px; bottom: -2px; width: 22px; height: 22px; border-radius: 50%; border: 2px solid #fff; box-sizing: border-box; display: flex; align-items: center; justify-content: center; color: #fff; }
+        .cl-chain .cc-badge svg { width: 12px; height: 12px; display: block; }
+        .cl-chain.pending .cc-badge { background: linear-gradient(135deg, #60A5FA, #2563EB); animation: cl-chain-pulse 2.2s ease-in-out infinite; }
+        .cl-chain.pending .cc-badge svg { fill: rgba(255,255,255,.22); }
+        .cl-chain.done .cc-badge { background: #9AA8BA; width: 18px; height: 18px; right: -2px; bottom: 0; }
+        .cl-chain.done .cc-badge svg { width: 10px; height: 10px; fill: none; }
+        body[data-theme="dark"] .cl-chain img, body[data-theme="blue"] .cl-chain img, body[data-theme="dark"] .cl-chain .cc-badge, body[data-theme="blue"] .cl-chain .cc-badge { border-color: #1b1f27; }
+        @keyframes cl-chain-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(59,130,246,.5); } 50% { box-shadow: 0 0 0 6px rgba(59,130,246,0); } }
+        @media (prefers-reduced-motion: reduce) { .cl-chain.pending .cc-badge { animation: none; } }
+        /* Franja de la cadena dentro del chat (boceto A) */
+        .chain-strip { display: none; align-items: center; gap: 7px; margin: 6px 14px 2px; padding: 6px 12px; border-radius: 10px; background: #EEF4FE; color: #5C6F88; font-size: 12.5px; line-height: 1.3; }
+        .chain-strip.show { display: flex; }
+        .chain-strip svg { width: 15px; height: 15px; flex: none; }
+        .chain-strip b { color: #2F6FDD; }
+        .chain-strip.waiting { background: #F4F6F9; }
+        body[data-theme="dark"] .chain-strip, body[data-theme="blue"] .chain-strip { background: rgba(255,255,255,.08); color: #C5D0E0; }
+        /* Visor de fotos con cadena (boceto C): las fotos se ven enteras, sin recortar ni deformar */
+        #chat-image-preview-modal { touch-action: none; }
+        .cv-stage { position: relative; width: 100%; flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; }
+        #chat-image-preview-img { max-width: 94vw; max-height: 100%; width: auto; height: auto; object-fit: contain; border-radius: 18px; transition: opacity .18s ease; }
+        #chat-image-preview-img.swap { opacity: 0; }
+        .cv-count { position: absolute; top: 26px; left: 0; right: 0; text-align: center; color: #fff; font-size: 14px; font-weight: 700; pointer-events: none; }
+        #modal-reply-parent-container { position: absolute; left: 6px; top: 6px; z-index: 3; touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; }
+        #modal-reply-parent-img { display: block; height: 104px; width: auto; max-width: 112px; object-fit: contain; border-radius: 16px; border: 3px solid #fff; background: rgba(0,0,0,.35); box-shadow: 0 0 0 3px #60A5FA, 0 6px 16px rgba(0,0,0,.5); pointer-events: none; }
+        #modal-reply-parent-container.dragging { cursor: grabbing; z-index: 5; }
+        #modal-reply-parent-container.dragging #modal-reply-parent-img { transform: scale(1.18) rotate(-4deg); box-shadow: 0 0 0 3px #60A5FA, 0 18px 30px rgba(0,0,0,.6); transition: transform .12s; }
+        #modal-reply-parent-container.back { transition: transform .42s cubic-bezier(.2,1.25,.4,1); }
+        .cv-chainbar { flex: none; display: flex; align-items: center; justify-content: center; gap: 3px; margin-top: 14px; max-width: 94vw; overflow-x: auto; padding: 4px 6px; }
+        .cv-chainbar button { flex: none; width: 44px; height: 54px; padding: 0; border-radius: 12px; border: 2.5px solid rgba(255,255,255,.7); background: rgba(0,0,0,.4); overflow: hidden; cursor: pointer; opacity: .85; }
+        .cv-chainbar button img { width: 100%; height: 100%; object-fit: contain; display: block; }
+        .cv-chainbar button.on { border-color: #60A5FA; box-shadow: 0 0 0 3px rgba(96,165,250,.45); opacity: 1; }
+        .cv-chainbar i { flex: none; width: 12px; border-top: 2px dashed rgba(255,255,255,.5); }
+        /* Envio de la foto de la camara (boceto B): aro de progreso, check y reintento */
+        #camera-send-overlay { display: none; position: absolute; inset: 0; z-index: 12; pointer-events: none; align-items: center; justify-content: center; background: rgba(10,20,40,.38); }
+        #camera-send-overlay.show { display: flex; }
+        #camera-send-overlay .ring { position: relative; width: 76px; height: 76px; pointer-events: auto; }
+        #camera-send-overlay svg.r { position: absolute; inset: 0; transform: rotate(-90deg); }
+        #camera-send-overlay .mid { position: absolute; inset: 14px; border-radius: 50%; background: #fff; display: none; align-items: center; justify-content: center; }
+        #camera-send-overlay.ok .mid, #camera-send-overlay.err .mid { display: flex; }
+        #camera-send-overlay.ok .mid { color: #2F6FDD; animation: cs-pop .4s cubic-bezier(.2,1.4,.4,1); }
+        #camera-send-overlay.err .mid { color: #C0392B; cursor: pointer; }
+        #camera-send-overlay.err svg.r circle.fg { stroke: #E5534B; }
+        @keyframes cs-pop { 0% { transform: scale(.4); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        #camera-send-msg { position: absolute; left: 0; right: 0; bottom: 130px; text-align: center; color: #fff; font-size: 13px; font-weight: 700; text-shadow: 0 1px 6px rgba(0,0,0,.6); z-index: 12; display: none; }
         .cl-chain + .badge { margin-left: 8px; }
         .chat-row .preview { flex: 1 1 auto; }
         .chat-row {
@@ -1392,6 +1435,8 @@
                     </button>
                 </header>
 
+                <div id="chain-strip" class="chain-strip" aria-live="polite"></div>
+
                 <div id="messages-container" role="log" aria-live="polite">
                     <!-- Mensajes aquí -->
                 </div>
@@ -1590,6 +1635,13 @@
                 <img id="camera-snapshot-preview" src="" style="display:none; width:100%; height:100%; object-fit:cover;">
                 <canvas id="camera-snapshot-canvas" style="display:none;"></canvas>
             </div>
+            <div id="camera-send-overlay" aria-live="polite">
+                <div class="ring" id="camera-send-ring" onclick="retryLiveCameraSend()">
+                    <svg class="r" width="76" height="76" viewBox="0 0 76 76"><circle cx="38" cy="38" r="33" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="5"/><circle class="fg" id="camera-send-arc" cx="38" cy="38" r="33" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-dasharray="207.3" stroke-dashoffset="207.3" style="transition:stroke-dashoffset .2s"/></svg>
+                    <div class="mid" id="camera-send-mid"></div>
+                </div>
+            </div>
+            <div id="camera-send-msg"></div>
 
             <!-- Footer / Disparador -->
             <div style="position:absolute; bottom:30px; left:0; right:0; display:flex; justify-content:center; align-items:center; gap:24px; z-index:10;">
@@ -1608,20 +1660,21 @@
         </div>
 
         <!-- MODAL PREVISUALIZACIÓN DE IMÁGENES DEL CHAT -->
-        <div id="chat-image-preview-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.92); z-index:9999; flex-direction:column; align-items:center; justify-content:center; padding:20px;">
-            <button onclick="closeImagePreviewModal()" style="position:absolute; top:20px; right:20px; background:rgba(255,255,255,0.2); border:none; color:white; width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer;">
-                <span class="material-icons-outlined" style="font-size:28px;">close</span>
+        <div id="chat-image-preview-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.94); z-index:9999; flex-direction:column; align-items:center; justify-content:flex-start; padding:78px 12px calc(18px + env(safe-area-inset-bottom, 0px));">
+            <button onclick="closeImagePreviewModal()" aria-label="Cerrar" style="position:absolute; top:calc(max(env(safe-area-inset-top, 0px), 14px) + 8px); left:16px; background:rgba(255,255,255,0.2); border:none; color:white; width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; z-index:6;">
+                <span class="material-icons-outlined" style="font-size:26px;">close</span>
             </button>
-            <div style="position:relative; max-width:90vw; max-height:75vh; display:flex; align-items:center; justify-content:center;">
-                <img id="chat-image-preview-img" src="" style="max-width:90vw; max-height:70vh; object-fit:contain; border-radius:16px;">
-                <!-- Thumbnail foto a la que responde (esquina superior derecha) -->
-                <div id="modal-reply-parent-container" style="display:none; position:absolute; top:12px; right:12px; flex-direction:column; align-items:flex-end;">
-                    <span style="font-size:10px; color:white; background:rgba(0,0,0,0.7); padding:2px 6px; border-radius:4px; margin-bottom:4px; font-weight:700;" data-i18n="ch_reply_to">Responde a:</span>
-                    <img id="modal-reply-parent-img" src="" style="width:72px; height:96px; border-radius:12px; border:2px solid white; object-fit:cover; box-shadow:0 4px 16px rgba(0,0,0,0.6); cursor:pointer;" onclick="openImagePreview(this.src)">
+            <div id="chat-image-count" class="cv-count" style="top:calc(max(env(safe-area-inset-top, 0px), 14px) + 20px);"></div>
+            <div class="cv-stage" id="chat-image-stage">
+                <img id="chat-image-preview-img" src="" alt="">
+                <!-- Miniatura de la foto anterior de la cadena: se arrastra y vuelve sola a su sitio; un toque lleva a esa foto -->
+                <div id="modal-reply-parent-container" style="display:none;">
+                    <img id="modal-reply-parent-img" src="" alt="" draggable="false">
                 </div>
             </div>
+            <div id="chat-chainbar" class="cv-chainbar" style="display:none;"></div>
             <!-- Botón responder con foto -->
-            <button id="modal-reply-photo-btn" onclick="replyWithCameraFromPreview()" style="margin-top:20px; background:white; color:#1D1B20; border:none; padding:12px 24px; border-radius:30px; font-size:14px; font-weight:700; cursor:pointer; display:flex; align-items:center; gap:8px; box-shadow:0 4px 20px rgba(0,0,0,0.4);">
+            <button id="modal-reply-photo-btn" onclick="replyWithCameraFromPreview()" style="margin-top:14px; background:white; color:#1D1B20; border:none; padding:12px 24px; border-radius:30px; font-size:14px; font-weight:700; cursor:pointer; display:flex; align-items:center; gap:8px; box-shadow:0 4px 20px rgba(0,0,0,0.4);">
                 <span class="material-icons-outlined" style="color:var(--primary);">photo_camera</span> <span data-i18n="ch_reply_photo">Responder con foto</span>
             </button>
         </div>
@@ -2122,8 +2175,8 @@
             // ─── No leídos (calculados en el cliente) y rachas ────────────────────────
             const unreadMap = new Map();
             const streakMap = new Map();
-            const chainMap = new Map(); // id conversacion -> 'pending' | 'done' (cadena de fotos activa, max 4 dias)
-            const CHAIN_DAYS = 4;
+            const chainMap = new Map(); // id conversacion -> { state: 'pending' | 'done', thumb, thumb2 } (cadena de fotos activa, max 7 dias)
+            const CHAIN_DAYS = 7;
             const lastReadKey = (id) => `seeyou_chat_lastread_${userPhoneId}_${id}`;
             function getLastRead(id) {
                 try { return Number(localStorage.getItem(lastReadKey(id))) || 0; } catch (e) { return 0; }
@@ -2183,8 +2236,9 @@
                     const img = m.image || m.photo;
                     if (!img || /-sticker\.webp(\?|$)/i.test(img)) continue;
                     if (Date.now() - msgTime(m) > CHAIN_DAYS * 86400000) return null;
-                    if (!isMine(m)) return 'pending';
-                    return m.replyToPhoto ? 'done' : null;
+                    const clean = (u) => getChatImageUrl(String(u || '').split('#')[0]);
+                    if (!isMine(m)) return { state: 'pending', thumb: clean(img), thumb2: '' };
+                    return m.replyToPhoto ? { state: 'done', thumb: clean(img), thumb2: clean(m.replyToPhoto) } : null;
                 }
                 return null;
             }
@@ -2513,13 +2567,26 @@
                 preview.className = `preview${pv.soft ? ' soft' : ''}`;
                 preview.innerHTML = pv.html;
                 bottom.appendChild(preview);
-                const chain = !item.isGroup ? chainMap.get(String(item.id)) : null;
+                const chainInfo = !item.isGroup ? chainMap.get(String(item.id)) : null;
+                const chain = chainInfo && chainInfo.state;
                 if (chain) {
                     const cam = document.createElement('span');
                     cam.className = `cl-chain ${chain}`;
                     cam.setAttribute('role', 'button');
                     cam.title = chain === 'pending' ? CT('ch_chain_pending', 'Te han enviado una foto: responde con otra') : CT('ch_chain_done', 'Cadena de fotos: ya has respondido');
-                    cam.innerHTML = '<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
+                    const mkImg = (src, cls) => { const im = document.createElement('img'); im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; if (cls) im.className = cls; im.src = src; im.onerror = () => { im.style.visibility = 'hidden'; }; return im; };
+                    const camSvg = '<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
+                    const okSvg = '<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+                    if (chain === 'done') {
+                        if (chainInfo.thumb2) cam.appendChild(mkImg(chainInfo.thumb2, 'b'));
+                        cam.appendChild(mkImg(chainInfo.thumb, 'a'));
+                    } else {
+                        cam.appendChild(mkImg(chainInfo.thumb));
+                    }
+                    const bd = document.createElement('i');
+                    bd.className = 'cc-badge';
+                    bd.innerHTML = chain === 'pending' ? camSvg : okSvg;
+                    cam.appendChild(bd);
                     cam.addEventListener('click', (ev) => {
                         ev.stopPropagation();
                         if (chain === 'pending') window.__openCameraOnLoad = true;
@@ -3396,6 +3463,12 @@
                     thumbContainer.style.display = 'none';
                 }
 
+                try {
+                    const lab = sendBtn.querySelector('[data-i18n="ch_send"]');
+                    const nm = ((document.getElementById('chat-header-name') || {}).textContent || '').trim();
+                    if (lab) lab.textContent = (!currentChatIsGroup && nm) ? CT('ch_send_to', 'Enviar a {{name}}', { name: nm }) : CT('ch_send', 'Enviar');
+                } catch (e) { /* sin etiqueta */ }
+
                 // Estado inicial
                 snapPreview.style.display = 'none';
                 videoEl.style.display = 'block';
@@ -3426,6 +3499,7 @@
                     liveCameraStream = null;
                 }
                 document.getElementById('live-camera-modal').style.display = 'none';
+                try { setSendOverlay('', 0, ''); liveCameraSending = false; } catch (e) { /* sin overlay */ }
             };
 
             window.toggleCameraFacingMode = async function() {
@@ -3479,6 +3553,7 @@
                 const shutterBtn = document.getElementById('camera-shutter-btn');
 
                 liveCameraSnapshotDataUrl = null;
+                try { setSendOverlay('', 0, ''); } catch (e) { /* sin overlay */ }
                 snapPreview.style.display = 'none';
                 videoEl.style.display = 'block';
                 retakeBtn.style.display = 'none';
@@ -3487,8 +3562,43 @@
                 if (liveCameraStream) liveCameraStream.getTracks().forEach(t => t.enabled = true);
             };
 
+            // Envio con aro de progreso, check al terminar y reintento si falla (la foto no se pierde).
+            let liveCameraSending = false;
+            const CS_CHECK = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+            const CS_RETRY = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v4h4"/></svg>';
+            function setSendOverlay(state, pct, msg) {
+                const ov = document.getElementById('camera-send-overlay');
+                const arc = document.getElementById('camera-send-arc');
+                const mid = document.getElementById('camera-send-mid');
+                const txt = document.getElementById('camera-send-msg');
+                if (!ov) return;
+                ov.className = state ? `show ${state}` : '';
+                if (arc) arc.style.strokeDashoffset = String(207.3 * (1 - Math.max(0, Math.min(1, pct || 0))));
+                if (mid) mid.innerHTML = state === 'ok' ? CS_CHECK : (state === 'err' ? CS_RETRY : '');
+                if (txt) { txt.style.display = msg ? 'block' : 'none'; txt.textContent = msg || ''; }
+            }
+            function postChatPhoto(payload, onProgress) {
+                return new Promise((resolve) => {
+                    try {
+                        const x = new XMLHttpRequest();
+                        x.open('POST', `${CONFIG.API_BASE_URL}/api/chat/message`);
+                        try { const h = (window.SeeYouAuth && window.SeeYouAuth.headers) ? window.SeeYouAuth.headers() : {}; Object.keys(h).forEach((k) => x.setRequestHeader(k, h[k])); } catch (e) { /* sin cabeceras */ }
+                        x.timeout = 90000;
+                        x.upload.onprogress = (ev) => { if (ev.lengthComputable) onProgress(ev.loaded / ev.total); };
+                        x.onload = () => { let json = null; try { json = JSON.parse(x.responseText); } catch (e) { /* sin json */ } resolve({ ok: x.status >= 200 && x.status < 300, json }); };
+                        x.onerror = () => resolve({ ok: false });
+                        x.ontimeout = () => resolve({ ok: false });
+                        x.send(payload);
+                    } catch (e) { resolve({ ok: false }); }
+                });
+            }
+            window.retryLiveCameraSend = function() {
+                const ov = document.getElementById('camera-send-overlay');
+                if (ov && ov.classList.contains('err')) window.sendLiveCameraPhoto();
+            };
             window.sendLiveCameraPhoto = async function() {
-                if (!liveCameraSnapshotDataUrl || !currentChatUserId) return;
+                if (!liveCameraSnapshotDataUrl || !currentChatUserId || liveCameraSending) return;
+                liveCameraSending = true;
                 const payload = new FormData();
                 payload.append('fromUserId', userPhoneId);
                 payload.append('toId', currentChatUserId);
@@ -3500,27 +3610,34 @@
                     // La posicion de la miniatura viaja pegada a la direccion (#sp=x,y) y no afecta a la carga de la foto.
                     payload.append('replyToPhoto', String(liveCameraReplyToPhotoUrl).split('#')[0] + '#sp=' + sp.fx.toFixed(3) + ',' + sp.fy.toFixed(3));
                 }
-                try {
-                    const res = await fetch(`${CONFIG.API_BASE_URL}/api/chat/message`, {
-                        method: 'POST',
-                        body: payload
-                    });
-                    if (res.ok) {
-                        const result = await res.json();
-                        renderChatStreak(result.streak_days);
-                        if (result.streak_milestone) showChatStreakAchievement(result.streak_milestone);
-                        closeLiveCamera();
-                        pendingOwnScroll = true;
-                        await fetchMessages();
-                        const container = document.getElementById('messages-container');
-                        container.scrollTop = container.scrollHeight;
-                        // Limpiar badge de foto pendiente
-                        updateCameraBadge(null);
-                    } else {
-                        showToast(CT('ch_t_photo_err', 'Error al enviar foto'));
-                    }
-                } catch(e) {
-                    showToast(CT('ch_t_photo_err', 'Error al enviar foto'));
+                const sendBtn = document.getElementById('camera-send-btn');
+                const retakeBtn = document.getElementById('camera-retake-btn');
+                if (sendBtn) sendBtn.style.visibility = 'hidden';
+                if (retakeBtn) retakeBtn.style.visibility = 'hidden';
+                setSendOverlay('up', 0.04, '');
+                const res = await postChatPhoto(payload, (pct) => setSendOverlay('up', Math.max(0.04, pct * 0.95), ''));
+                liveCameraSending = false;
+                if (res.ok) {
+                    const result = res.json || {};
+                    setSendOverlay('ok', 1, '');
+                    try { renderChatStreak(result.streak_days); } catch (e) { /* sin racha */ }
+                    try { if (result.streak_milestone) showChatStreakAchievement(result.streak_milestone); } catch (e) { /* sin hito */ }
+                    pendingOwnScroll = true;
+                    await new Promise((r) => setTimeout(r, 650));
+                    setSendOverlay('', 0, '');
+                    if (sendBtn) sendBtn.style.visibility = '';
+                    if (retakeBtn) retakeBtn.style.visibility = '';
+                    closeLiveCamera();
+                    await fetchMessages();
+                    const container = document.getElementById('messages-container');
+                    container.scrollTop = container.scrollHeight;
+                    // Limpiar badge de foto pendiente
+                    updateCameraBadge(null);
+                } else {
+                    // Sin toast repetitivo: el aro pasa a rojo y la foto sigue aqui para volver a intentarlo.
+                    setSendOverlay('err', 1, CT('ch_photo_retry', 'No se pudo enviar. Toca el círculo para reintentar'));
+                    if (sendBtn) sendBtn.style.visibility = '';
+                    if (retakeBtn) retakeBtn.style.visibility = '';
                 }
             };
 
@@ -3669,30 +3786,163 @@
                 return new Blob([buffer], { type: (header.match(/^data:([^;]+)/) || [])[1] || 'image/jpeg' });
             }
 
+            // Cadena de fotos: cada foto apunta a la anterior (replyToPhoto). Se compara por nombre de archivo,
+            // porque la direccion puede cambiar de dominio al guardarse.
+            let chainParent = new Map(); // clave de foto -> direccion de la foto anterior
+            let chainChild = new Map();  // clave de foto -> direccion de la foto siguiente
+            const photoKey = (u) => String(u || '').split('#')[0].split('?')[0].split('/').pop();
+            function buildChainFrom(url) {
+                const back = [];
+                let cur = url;
+                for (let g = 0; g < 80; g += 1) {
+                    const par = chainParent.get(photoKey(cur));
+                    if (!par || photoKey(par) === photoKey(url) || back.some((u) => photoKey(u) === photoKey(par))) break;
+                    back.unshift(par);
+                    cur = par;
+                }
+                const fwd = [];
+                cur = url;
+                for (let g = 0; g < 80; g += 1) {
+                    const ch = chainChild.get(photoKey(cur));
+                    if (!ch || photoKey(ch) === photoKey(url) || fwd.some((u) => photoKey(u) === photoKey(ch))) break;
+                    fwd.push(ch);
+                    cur = ch;
+                }
+                return [...back, url, ...fwd];
+            }
+
+            // Franja del chat (boceto A): solo aparece con la cadena viva; caducada no muestra nada.
+            function updateChainStrip(msgs) {
+                const el = document.getElementById('chain-strip');
+                if (!el) return;
+                let info = null;
+                if (!currentChatIsGroup && Array.isArray(msgs)) {
+                    for (let i = msgs.length - 1; i >= 0; i -= 1) {
+                        const m = msgs[i];
+                        const img = m.image || m.photo;
+                        if (!img || /-sticker\.webp(\?|$)/i.test(img)) continue;
+                        const t = msgTime(m);
+                        if (!t || Date.now() - t > CHAIN_DAYS * 86400000) break;
+                        const mine = isMine(m);
+                        if (mine && !m.replyToPhoto) break;
+                        const left = Math.max(1, Math.ceil((t + CHAIN_DAYS * 86400000 - Date.now()) / 86400000));
+                        info = { mine, left };
+                        break;
+                    }
+                }
+                if (!info) { el.className = 'chain-strip'; el.innerHTML = ''; return; }
+                const name = ((document.getElementById('chat-header-name') || {}).textContent || '').trim();
+                const days = info.left === 1 ? CT('ch_chain_day1', 'caduca en 1 día') : CT('ch_chain_days', 'caduca en {{n}} días', { n: info.left });
+                const icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
+                el.className = `chain-strip show${info.mine ? ' waiting' : ''}`;
+                const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+                el.innerHTML = info.mine
+                    ? `${icon}<span>${esc(CT('ch_chain_waiting', 'Esperando la foto de {{name}}', { name: name || '…' }))} · ${esc(days)}</span>`
+                    : `${icon}<span><b>${esc(CT('ch_chain_your_turn', 'Te toca'))}</b> · ${esc(CT('ch_chain_label', 'cadena de fotos'))} · ${esc(days)}</span>`;
+            }
+
+            // ─── Visor de fotos (boceto C): cadena navegable, fotos enteras, miniatura arrastrable ───
+            let pvChain = [];
+            let pvIndex = 0;
+            function showPreviewPhoto(i, fade) {
+                if (i < 0 || i >= pvChain.length) return;
+                pvIndex = i;
+                const url = pvChain[i];
+                const img = document.getElementById('chat-image-preview-img');
+                const parentBox = document.getElementById('modal-reply-parent-container');
+                const parentImg = document.getElementById('modal-reply-parent-img');
+                const count = document.getElementById('chat-image-count');
+                const bar = document.getElementById('chat-chainbar');
+                img.style.display = '';
+                if (fade) img.classList.add('swap');
+                img.onload = () => { img.classList.remove('swap'); placePreviewThumb(); };
+                img.onerror = () => { img.style.display = 'none'; };
+                img.src = url;
+                previewCurrentReplyToPhoto = url; // para "responder"
+                const replyBtn = document.getElementById('modal-reply-photo-btn');
+                // Responder con foto solo tiene sentido en fotos de la otra persona
+                if (replyBtn) replyBtn.style.display = chatPhotoOwnerMap.get(url) === false ? 'flex' : 'none';
+                count.textContent = pvChain.length > 1 ? CT('ch_chain_count', 'Foto {{i}} de {{n}}', { i: i + 1, n: pvChain.length }) : '';
+                if (i > 0) {
+                    parentImg.src = pvChain[i - 1];
+                    parentBox.style.display = 'block';
+                    parentBox.style.transform = '';
+                } else {
+                    parentBox.style.display = 'none';
+                }
+                bar.innerHTML = '';
+                if (pvChain.length > 1) {
+                    pvChain.forEach((u, idx) => {
+                        const b = document.createElement('button');
+                        b.type = 'button';
+                        b.className = idx === i ? 'on' : '';
+                        b.setAttribute('aria-label', CT('ch_chain_count', 'Foto {{i}} de {{n}}', { i: idx + 1, n: pvChain.length }));
+                        const im = document.createElement('img'); im.src = u; im.alt = ''; im.draggable = false;
+                        b.appendChild(im);
+                        b.addEventListener('click', () => showPreviewPhoto(idx, true));
+                        bar.appendChild(b);
+                        if (idx < pvChain.length - 1) bar.appendChild(document.createElement('i'));
+                    });
+                    bar.style.display = 'flex';
+                    const on = bar.querySelector('button.on');
+                    if (on && on.scrollIntoView) { try { on.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) { /* sin scroll */ } }
+                } else {
+                    bar.style.display = 'none';
+                }
+            }
+            function placePreviewThumb() {
+                const img = document.getElementById('chat-image-preview-img');
+                const box = document.getElementById('modal-reply-parent-container');
+                if (!img || !box) return;
+                box.style.left = (img.offsetLeft + 10) + 'px';
+                box.style.top = (img.offsetTop + 10) + 'px';
+            }
+            window.addEventListener('resize', () => { try { placePreviewThumb(); } catch (e) { /* sin visor */ } });
+
+            // Arrastrar la miniatura para ver lo que hay detras: al soltarla vuelve sola a su sitio. Un toque lleva a la foto anterior.
+            (function setupPreviewThumbDrag() {
+                const box = document.getElementById('modal-reply-parent-container');
+                if (!box) return;
+                let st = null;
+                box.addEventListener('pointerdown', (ev) => {
+                    st = { x: ev.clientX, y: ev.clientY, moved: false, id: ev.pointerId };
+                    try { box.setPointerCapture(ev.pointerId); } catch (e) { /* sin captura */ }
+                    box.classList.remove('back');
+                });
+                box.addEventListener('pointermove', (ev) => {
+                    if (!st || ev.pointerId !== st.id) return;
+                    const dx = ev.clientX - st.x, dy = ev.clientY - st.y;
+                    if (!st.moved && Math.hypot(dx, dy) > 6) { st.moved = true; box.classList.add('dragging'); }
+                    if (st.moved) box.style.transform = `translate(${dx}px, ${dy}px)`;
+                });
+                const end = (ev) => {
+                    if (!st || ev.pointerId !== st.id) return;
+                    const moved = st.moved;
+                    st = null;
+                    box.classList.remove('dragging');
+                    try { box.releasePointerCapture(ev.pointerId); } catch (e) { /* ya liberado */ }
+                    if (!moved) { if (ev.type === 'pointerup') showPreviewPhoto(pvIndex - 1, true); return; }
+                    box.classList.add('back');
+                    box.style.transform = '';
+                    setTimeout(() => box.classList.remove('back'), 480);
+                };
+                box.addEventListener('pointerup', end);
+                box.addEventListener('pointercancel', end);
+            })();
+
             window.openImagePreview = function(imgUrl, replyToPhoto) {
                 const modal = document.getElementById('chat-image-preview-modal');
-                const img = document.getElementById('chat-image-preview-img');
-                const parentContainer = document.getElementById('modal-reply-parent-container');
-                const parentImg = document.getElementById('modal-reply-parent-img');
-                const normalizedImgUrl = getChatImageUrl(imgUrl);
-                const normalizedReplyUrl = getChatImageUrl(replyToPhoto || chatPhotoReplyMap.get(normalizedImgUrl));
-
-                img.src = normalizedImgUrl;
-                img.onerror = () => { img.style.display = 'none'; };
-                previewCurrentReplyToPhoto = normalizedImgUrl; // Guardar para "responder"
-                const replyBtn = document.getElementById('modal-reply-photo-btn');
-                // Responder con foto solo tiene sentido en fotos de la otra persona (no en las tuyas ni en la miniatura de una cadena)
-                if (replyBtn) replyBtn.style.display = chatPhotoOwnerMap.get(normalizedImgUrl) === false ? 'flex' : 'none';
-
-                if (normalizedReplyUrl) {
-                    parentImg.src = normalizedReplyUrl;
-                    parentImg.onerror = () => { parentContainer.style.display = 'none'; };
-                    parentContainer.style.display = 'flex';
-                } else {
-                    parentContainer.style.display = 'none';
+                const url = getChatImageUrl(imgUrl);
+                if (replyToPhoto && !chainParent.has(photoKey(url))) {
+                    const rp = String(getChatImageUrl(replyToPhoto) || '').split('#')[0];
+                    if (rp) chainParent.set(photoKey(url), rp);
                 }
-
+                pvChain = buildChainFrom(url);
+                let idx = pvChain.findIndex((u) => photoKey(u) === photoKey(url));
+                if (idx < 0) { pvChain = [url]; idx = 0; }
+                pvChain[idx] = url;
                 modal.style.display = 'flex';
+                showPreviewPhoto(idx, false);
             };
 
             window.closeImagePreviewModal = function() {
@@ -3887,6 +4137,13 @@
                     const replyUrl = String(getChatImageUrl(m.replyToPhoto) || '').split('#')[0];
                     if (imageUrl && replyUrl) chatPhotoReplyMap.set(imageUrl, replyUrl);
                 });
+                chainParent = new Map();
+                chainChild = new Map();
+                chatPhotoReplyMap.forEach((parentUrl, childUrl) => {
+                    chainParent.set(photoKey(childUrl), parentUrl);
+                    if (!chainChild.has(photoKey(parentUrl))) chainChild.set(photoKey(parentUrl), childUrl);
+                });
+                try { updateChainStrip(messages); } catch (e) { console.warn('chain strip', e); }
 
                 container.innerHTML = '';
                 if (messages.length === 0) {
