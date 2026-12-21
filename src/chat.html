@@ -790,7 +790,8 @@
         .pend-photo.failed .pp-ring circle.fg { stroke: #E5534B; stroke-dashoffset: 0 !important; }
         .pend-note { font-size: 12px; color: #C0392B; font-weight: 600; margin-top: 4px; display: flex; gap: 10px; align-items: center; line-height: 1.2; }
         .pend-note button { background: none; border: 0; padding: 0; color: #5C6F88; font-size: 12px; text-decoration: underline; cursor: pointer; }
-        .cl-chain + .badge { margin-left: 8px; }
+        .badge.before-chain { margin-left: auto; }
+        .badge.before-chain + .cl-chain { margin-left: 10px; }
         .chat-row .preview { flex: 1 1 auto; }
         .chat-row {
             display: flex; align-items: center; gap: 14px;
@@ -2585,9 +2586,14 @@
                         if (chain === 'pending') window.__openCameraOnLoad = true;
                         openConversation(item);
                     });
+                    if (unread > 0) {
+                        const badge = document.createElement('span');
+                        badge.className = 'badge before-chain';
+                        badge.textContent = unread > 99 ? '99+' : String(unread);
+                        bottom.appendChild(badge);
+                    }
                     bottom.appendChild(cam);
-                }
-                if (unread > 0) {
+                } else if (unread > 0) {
                     const badge = document.createElement('span');
                     badge.className = 'badge';
                     badge.textContent = unread > 99 ? '99+' : String(unread);
