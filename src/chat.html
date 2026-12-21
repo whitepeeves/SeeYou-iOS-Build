@@ -778,18 +778,18 @@
         .cv-chainbar button img { width: 100%; height: 100%; object-fit: contain; display: block; }
         .cv-chainbar button.on { border-color: #60A5FA; box-shadow: 0 0 0 3px rgba(96,165,250,.45); opacity: 1; }
         .cv-chainbar i { flex: none; width: 12px; border-top: 2px dashed rgba(255,255,255,.5); }
-        /* Envio de la foto de la camara (boceto B): aro de progreso, check y reintento */
-        #camera-send-overlay { display: none; position: absolute; inset: 0; z-index: 12; pointer-events: none; align-items: center; justify-content: center; background: rgba(10,20,40,.38); }
-        #camera-send-overlay.show { display: flex; }
-        #camera-send-overlay .ring { position: relative; width: 76px; height: 76px; pointer-events: auto; }
-        #camera-send-overlay svg.r { position: absolute; inset: 0; transform: rotate(-90deg); }
-        #camera-send-overlay .mid { position: absolute; inset: 14px; border-radius: 50%; background: #fff; display: none; align-items: center; justify-content: center; }
-        #camera-send-overlay.ok .mid, #camera-send-overlay.err .mid { display: flex; }
-        #camera-send-overlay.ok .mid { color: #2F6FDD; animation: cs-pop .4s cubic-bezier(.2,1.4,.4,1); }
-        #camera-send-overlay.err .mid { color: #C0392B; cursor: pointer; }
-        #camera-send-overlay.err svg.r circle.fg { stroke: #E5534B; }
-        @keyframes cs-pop { 0% { transform: scale(.4); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
-        #camera-send-msg { position: absolute; left: 0; right: 0; bottom: 130px; text-align: center; color: #fff; font-size: 13px; font-weight: 700; text-shadow: 0 1px 6px rgba(0,0,0,.6); z-index: 12; display: none; }
+        /* Foto en camino dentro del chat: aro de progreso mientras sube; si falla, boton para reenviar */
+        .pend-photo { position: relative; display: inline-block; border-radius: 16px; overflow: hidden; line-height: 0; }
+        .pend-photo img { display: block; max-width: min(62vw, 260px); max-height: 46vh; width: auto; height: auto; object-fit: contain; opacity: .72; }
+        .pend-photo.failed img { opacity: .55; filter: saturate(.7); }
+        .pend-photo .pp-ov { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+        .pend-photo .pp-ring { position: relative; width: 46px; height: 46px; }
+        .pend-photo .pp-ring svg.r { position: absolute; inset: 0; transform: rotate(-90deg); }
+        .pend-photo .pp-btn { position: absolute; inset: 7px; border-radius: 50%; border: 0; padding: 0; background: #fff; color: #C0392B; display: none; align-items: center; justify-content: center; cursor: pointer; }
+        .pend-photo.failed .pp-btn { display: flex; }
+        .pend-photo.failed .pp-ring circle.fg { stroke: #E5534B; stroke-dashoffset: 0 !important; }
+        .pend-note { font-size: 12px; color: #C0392B; font-weight: 600; margin-top: 4px; display: flex; gap: 10px; align-items: center; line-height: 1.2; }
+        .pend-note button { background: none; border: 0; padding: 0; color: #5C6F88; font-size: 12px; text-decoration: underline; cursor: pointer; }
         .cl-chain + .badge { margin-left: 8px; }
         .chat-row .preview { flex: 1 1 auto; }
         .chat-row {
@@ -1635,13 +1635,6 @@
                 <img id="camera-snapshot-preview" src="" style="display:none; width:100%; height:100%; object-fit:cover;">
                 <canvas id="camera-snapshot-canvas" style="display:none;"></canvas>
             </div>
-            <div id="camera-send-overlay" aria-live="polite">
-                <div class="ring" id="camera-send-ring" onclick="retryLiveCameraSend()">
-                    <svg class="r" width="76" height="76" viewBox="0 0 76 76"><circle cx="38" cy="38" r="33" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="5"/><circle class="fg" id="camera-send-arc" cx="38" cy="38" r="33" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-dasharray="207.3" stroke-dashoffset="207.3" style="transition:stroke-dashoffset .2s"/></svg>
-                    <div class="mid" id="camera-send-mid"></div>
-                </div>
-            </div>
-            <div id="camera-send-msg"></div>
 
             <!-- Footer / Disparador -->
             <div style="position:absolute; bottom:30px; left:0; right:0; display:flex; justify-content:center; align-items:center; gap:24px; z-index:10;">
@@ -3499,7 +3492,6 @@
                     liveCameraStream = null;
                 }
                 document.getElementById('live-camera-modal').style.display = 'none';
-                try { setSendOverlay('', 0, ''); liveCameraSending = false; } catch (e) { /* sin overlay */ }
             };
 
             window.toggleCameraFacingMode = async function() {
@@ -3553,7 +3545,6 @@
                 const shutterBtn = document.getElementById('camera-shutter-btn');
 
                 liveCameraSnapshotDataUrl = null;
-                try { setSendOverlay('', 0, ''); } catch (e) { /* sin overlay */ }
                 snapPreview.style.display = 'none';
                 videoEl.style.display = 'block';
                 retakeBtn.style.display = 'none';
@@ -3562,21 +3553,11 @@
                 if (liveCameraStream) liveCameraStream.getTracks().forEach(t => t.enabled = true);
             };
 
-            // Envio con aro de progreso, check al terminar y reintento si falla (la foto no se pierde).
-            let liveCameraSending = false;
-            const CS_CHECK = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-            const CS_RETRY = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v4h4"/></svg>';
-            function setSendOverlay(state, pct, msg) {
-                const ov = document.getElementById('camera-send-overlay');
-                const arc = document.getElementById('camera-send-arc');
-                const mid = document.getElementById('camera-send-mid');
-                const txt = document.getElementById('camera-send-msg');
-                if (!ov) return;
-                ov.className = state ? `show ${state}` : '';
-                if (arc) arc.style.strokeDashoffset = String(207.3 * (1 - Math.max(0, Math.min(1, pct || 0))));
-                if (mid) mid.innerHTML = state === 'ok' ? CS_CHECK : (state === 'err' ? CS_RETRY : '');
-                if (txt) { txt.style.display = msg ? 'block' : 'none'; txt.textContent = msg || ''; }
-            }
+            // Envio de fotos: la camara se cierra al momento y la foto aparece en el chat con un aro de progreso.
+            // Si falla, se queda ahi con un boton para reenviar (o descartar); no se pierde y no salen avisos repetidos.
+            const pendingPhotos = []; // { id, chatId, dataUrl, fields, state: 'sending' | 'failed', pct }
+            let pendingPhotoSeq = 0;
+            const PP_RETRY = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v4h4"/></svg>';
             function postChatPhoto(payload, onProgress) {
                 return new Promise((resolve) => {
                     try {
@@ -3592,53 +3573,86 @@
                     } catch (e) { resolve({ ok: false }); }
                 });
             }
-            window.retryLiveCameraSend = function() {
-                const ov = document.getElementById('camera-send-overlay');
-                if (ov && ov.classList.contains('err')) window.sendLiveCameraPhoto();
-            };
-            window.sendLiveCameraPhoto = async function() {
-                if (!liveCameraSnapshotDataUrl || !currentChatUserId || liveCameraSending) return;
-                liveCameraSending = true;
+            function updatePendingPhotoEl(item) {
+                const el = document.querySelector(`[data-pend-id="${item.id}"]`);
+                if (!el) return;
+                const arc = el.querySelector('.pp-arc');
+                if (arc) arc.style.strokeDashoffset = String(113.1 * (1 - Math.max(0.05, Math.min(1, item.pct || 0))));
+                el.querySelector('.pend-photo').classList.toggle('failed', item.state === 'failed');
+                const note = el.querySelector('.pend-note');
+                if (note) note.style.display = item.state === 'failed' ? 'flex' : 'none';
+                if (item.state === 'failed') { const c = document.getElementById('messages-container'); if (c) c.scrollTop = c.scrollHeight; }
+            }
+            // Pinta en el chat las fotos que aun no han llegado (se llama despues de cada renderMessages)
+            function renderPendingPhotos() {
+                const container = document.getElementById('messages-container');
+                if (!container) return;
+                container.querySelectorAll('[data-pend-id]').forEach((n) => n.remove());
+                pendingPhotos.filter((it) => it.chatId === String(currentChatUserId)).forEach((item) => {
+                    const row = document.createElement('div');
+                    row.className = 'msg-row mine first';
+                    row.dataset.pendId = item.id;
+                    row.innerHTML = `<div class="pend-photo${item.state === 'failed' ? ' failed' : ''}"><img alt=""><div class="pp-ov"><div class="pp-ring"><svg class="r" width="46" height="46" viewBox="0 0 46 46"><circle cx="23" cy="23" r="18" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="4"/><circle class="fg pp-arc" cx="23" cy="23" r="18" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="113.1" style="transition:stroke-dashoffset .2s"/></svg><button type="button" class="pp-btn" aria-label="Reenviar">${PP_RETRY}</button></div></div></div><div class="pend-note" style="display:none"><span></span><button type="button" class="pp-drop"></button></div>`;
+                    const pim = row.querySelector('img');
+                    pim.onload = () => { container.scrollTop = container.scrollHeight; };
+                    pim.src = item.dataUrl;
+                    row.querySelector('.pend-note span').textContent = CT('ch_photo_notsent', 'No enviada · toca para reenviar');
+                    row.querySelector('.pp-drop').textContent = CT('ch_photo_discard', 'Descartar');
+                    row.querySelector('.pp-btn').addEventListener('click', () => retryPendingPhoto(item.id));
+                    row.querySelector('.pp-drop').addEventListener('click', () => {
+                        const i = pendingPhotos.findIndex((x) => x.id === item.id);
+                        if (i >= 0) pendingPhotos.splice(i, 1);
+                        row.remove();
+                    });
+                    container.appendChild(row);
+                    updatePendingPhotoEl(item);
+                });
+            }
+            async function uploadPendingPhoto(item) {
+                item.state = 'sending'; item.pct = 0.05;
+                updatePendingPhotoEl(item);
                 const payload = new FormData();
-                payload.append('fromUserId', userPhoneId);
-                payload.append('toId', currentChatUserId);
-                payload.append('text', '');
-                payload.append('image', dataUrlToBlob(liveCameraSnapshotDataUrl), 'camera.jpg');
-                payload.append('isGroup', String(currentChatIsGroup));
-                if (liveCameraReplyToPhotoUrl) {
-                    const sp = replyThumb.get();
-                    // La posicion de la miniatura viaja pegada a la direccion (#sp=x,y) y no afecta a la carga de la foto.
-                    payload.append('replyToPhoto', String(liveCameraReplyToPhotoUrl).split('#')[0] + '#sp=' + sp.fx.toFixed(3) + ',' + sp.fy.toFixed(3));
-                }
-                const sendBtn = document.getElementById('camera-send-btn');
-                const retakeBtn = document.getElementById('camera-retake-btn');
-                if (sendBtn) sendBtn.style.visibility = 'hidden';
-                if (retakeBtn) retakeBtn.style.visibility = 'hidden';
-                setSendOverlay('up', 0.04, '');
-                const res = await postChatPhoto(payload, (pct) => setSendOverlay('up', Math.max(0.04, pct * 0.95), ''));
-                liveCameraSending = false;
+                Object.keys(item.fields).forEach((k) => payload.append(k, item.fields[k]));
+                payload.append('image', dataUrlToBlob(item.dataUrl), 'camera.jpg');
+                const res = await postChatPhoto(payload, (pct) => { item.pct = pct * 0.95; updatePendingPhotoEl(item); });
                 if (res.ok) {
                     const result = res.json || {};
-                    setSendOverlay('ok', 1, '');
+                    const i = pendingPhotos.findIndex((x) => x.id === item.id);
+                    if (i >= 0) pendingPhotos.splice(i, 1);
                     try { renderChatStreak(result.streak_days); } catch (e) { /* sin racha */ }
                     try { if (result.streak_milestone) showChatStreakAchievement(result.streak_milestone); } catch (e) { /* sin hito */ }
                     pendingOwnScroll = true;
-                    await new Promise((r) => setTimeout(r, 650));
-                    setSendOverlay('', 0, '');
-                    if (sendBtn) sendBtn.style.visibility = '';
-                    if (retakeBtn) retakeBtn.style.visibility = '';
-                    closeLiveCamera();
-                    await fetchMessages();
-                    const container = document.getElementById('messages-container');
-                    container.scrollTop = container.scrollHeight;
-                    // Limpiar badge de foto pendiente
+                    if (item.chatId === String(currentChatUserId)) {
+                        await fetchMessages();
+                        const container = document.getElementById('messages-container');
+                        container.scrollTop = container.scrollHeight;
+                    }
                     updateCameraBadge(null);
                 } else {
-                    // Sin toast repetitivo: el aro pasa a rojo y la foto sigue aqui para volver a intentarlo.
-                    setSendOverlay('err', 1, CT('ch_photo_retry', 'No se pudo enviar. Toca el círculo para reintentar'));
-                    if (sendBtn) sendBtn.style.visibility = '';
-                    if (retakeBtn) retakeBtn.style.visibility = '';
+                    item.state = 'failed';
+                    updatePendingPhotoEl(item);
                 }
+            }
+            window.retryPendingPhoto = function(id) {
+                const item = pendingPhotos.find((x) => x.id === id);
+                if (item && item.state === 'failed') uploadPendingPhoto(item);
+            };
+            window.sendLiveCameraPhoto = async function() {
+                if (!liveCameraSnapshotDataUrl || !currentChatUserId) return;
+                const fields = { fromUserId: userPhoneId, toId: currentChatUserId, text: '', isGroup: String(currentChatIsGroup) };
+                if (liveCameraReplyToPhotoUrl) {
+                    const sp = replyThumb.get();
+                    // La posicion de la miniatura viaja pegada a la direccion (#sp=x,y) y no afecta a la carga de la foto.
+                    fields.replyToPhoto = String(liveCameraReplyToPhotoUrl).split('#')[0] + '#sp=' + sp.fx.toFixed(3) + ',' + sp.fy.toFixed(3);
+                }
+                const item = { id: `pp${Date.now()}_${pendingPhotoSeq++}`, chatId: String(currentChatUserId), dataUrl: liveCameraSnapshotDataUrl, fields, state: 'sending', pct: 0.05 };
+                pendingPhotos.push(item);
+                closeLiveCamera();
+                pendingOwnScroll = true;
+                renderPendingPhotos();
+                const container = document.getElementById('messages-container');
+                container.scrollTop = container.scrollHeight;
+                await uploadPendingPhoto(item);
             };
 
             // Responder desde el modal de previsualización
@@ -4148,6 +4162,7 @@
                 container.innerHTML = '';
                 if (messages.length === 0) {
                     container.appendChild(buildEmptyState());
+                    try { renderPendingPhotos(); } catch (e) { /* sin pendientes */ }
                     return;
                 }
 
@@ -4378,6 +4393,7 @@
                 while (pendingStreak.length) frag.appendChild(buildStreakLine(pendingStreak.shift()));
 
                 container.appendChild(frag);
+                try { renderPendingPhotos(); } catch (e) { console.warn('pend', e); }
 
                 container.scrollTop = first ? container.scrollHeight : prevTop;
                 if (!first && (shouldStick || (animate && newOwn))) {
